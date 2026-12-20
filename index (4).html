@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ניהול ביקורים ומשימות</title>
+<style>
+/* ===== Ocean Blue (#0b4f6c), Crisp Teal (#01baef / #0d9488) & Emerald (#10b981) ===== */
+:root {
+  --bg: #eef4f8;
+  --card: #ffffff;
+  --tx: #0f172a;
+  --mu: #64748b;
+  --ac: #0b4f6c;
+  --ac2: #01baef;
+  --tl: #0d9488;
+  --ok: #10b981;
+  --sos: #e11d48;
+  --wn: #f59e0b;
+  --ig: #db2777;
+  --bd: #dce5ee;
+  --in: #f4f8fb;
+  --sh: 0 3px 14px rgba(11, 79, 108, 0.08);
+  box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #07111a;
+    --card: #0f1d2b;
+    --tx: #f1f5f9;
+    --mu: #94a3b8;
+    --ac: #01baef;
+    --ac2: #0d9488;
+    --tl: #2dd4bf;
+    --ok: #34d399;
+    --sos: #fb7185;
+    --wn: #fbbf24;
+    --ig: #f472b6;
+    --bd: #1d3247;
+    --in: #0a1622;
+    --sh: 0 4px 18px rgba(0, 0, 0, 0.4);
+  }
+}
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Heebo", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  line-height: 1.45;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+}
+
+.wrap { max-width: 740px; margin-inline: auto; padding: 0 14px; }
+
+/* Sticky Header */
+.hero {
+  background: var(--card);
+  color: var(--tx);
+  border-bottom: 1px solid var(--bd);
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 0 0;
+  position: sticky;
+  top: 0;
+  z-index: 12;
+}
+.hero-in { position: relative; padding-bottom: 10px; }
+.hero h1 { font-size: 20px; font-weight: 800; margin: 0; padding-inline-end: 94px; color: var(--ac); letter-spacing: -0.02em; }
+.hero .s { color: var(--mu); font-size: 13px; margin-top: 2px; min-height: 18px; }
+.hero .s:empty { display: none; }
+.pg { height: 4px; background: var(--in); margin: 8px -14px -10px; overflow: hidden; }
+.pg i { display: block; height: 100%; background: linear-gradient(90deg, var(--ac), var(--ac2), var(--ok)); transition: width 0.35s ease; }
+.hero.np .pg { display: none; }
+
+.srch {
+  position: absolute; left: 0; top: 0;
+  width: 40px; height: 40px; border-radius: 11px;
+  border: 1px solid var(--bd); background: var(--in); color: var(--tx);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.srch svg { width: 19px; height: 19px; }
+
+.syncb {
+  position: absolute; left: 46px; top: 0;
+  width: 40px; height: 40px; border-radius: 11px;
+  border: 1px solid var(--bd); background: var(--in); color: var(--tx);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 17px; font-weight: 700;
+}
+.syncb.spin svg { animation: ffspin 0.9s linear infinite; }
+.syncb.ok { border-color: var(--ok); color: var(--ok); }
+.syncb.err { border-color: var(--sos); color: var(--sos); }
+@keyframes ffspin { to { transform: rotate(360deg); } }
+
+.up { margin-top: 12px; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: 15px;
+  padding: 13px;
+  margin-bottom: 11px;
+  box-shadow: var(--sh);
+  border: 1px solid var(--bd);
+}
+.card.nx { border: 1.5px solid var(--ac2); }
+.card.done { opacity: 0.65; }
+.card.sosc { border-inline-start: 4px solid var(--sos); }
+.row { display: flex; gap: 8px; align-items: center; }
+.sp { margin-top: 9px; }
+.hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hd b { font-size: 15px; font-weight: 700; }
+.sec { font-size: 13px; font-weight: 700; color: var(--mu); margin: 16px 2px 8px; }
+.lbl { font-size: 12px; font-weight: 600; color: var(--mu); margin: 10px 0 4px; }
+.mu { color: var(--mu); font-size: 13px; }
+
+/* Controls */
+input, select, textarea {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--bd); border-radius: 10px;
+  background: var(--in); color: var(--tx);
+  font-size: 15px; font-family: inherit;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--ac2); outline-offset: -1px; border-color: transparent;
+}
+.b {
+  padding: 9px 14px; min-height: 40px;
+  border: 0; border-radius: 10px;
+  background: var(--ac); color: #fff;
+  font-size: 14px; font-weight: 600;
+  white-space: nowrap; font-family: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.b:active { transform: scale(0.97); }
+.b.g { background: var(--card); color: var(--tx); border: 1px solid var(--bd); }
+.b.ok { background: var(--ok); color: #fff; }
+.b.tl { background: var(--tl); color: #fff; }
+.b.red { background: var(--sos); color: #fff; }
+.b.ig { background: var(--ig); color: #fff; }
+.b.cp { min-height: 33px; padding: 5px 11px; font-size: 12.5px; border-radius: 9px; }
+.b.pill { border-radius: 99px; }
+
+@media (prefers-color-scheme: dark) {
+  .b { color: #07111a; }
+  .b.g { color: var(--tx); }
+  .b.ok, .b.tl, .b.red, .b.ig { color: #07111a; }
+}
+
+/* Badges & Chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 6px; padding: 2px 8px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--in); color: var(--mu); white-space: nowrap;
+}
+.chip.s { background: rgba(225, 29, 72, 0.12); color: var(--sos); }
+.chip.k { background: rgba(16, 185, 129, 0.14); color: var(--ok); }
+.chip.a { background: rgba(1, 186, 239, 0.14); color: var(--ac); }
+.chip.w { background: rgba(245, 158, 11, 0.16); color: var(--wn); }
+.chip.ig { background: rgba(219, 39, 119, 0.12); color: var(--ig); }
+.chip.tp { background: rgba(13, 148, 136, 0.12); color: var(--tl); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+.nm {
+  width: 31px; height: 31px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--ac), var(--tl));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; flex: none;
+}
+.nm.dn { background: var(--ok); }
+
+/* Tasks & Actions */
+.t { display: flex; gap: 9px; align-items: center; padding: 9px 0; border-top: 1px solid var(--bd); }
+.t input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--ok); cursor: pointer; }
+.t.d span { text-decoration: line-through; color: var(--mu); }
+.t span { flex: 1; }
+.x { background: none; border: 0; color: var(--mu); font-size: 20px; padding: 0 5px; cursor: pointer; }
+
+.act {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  padding: 9px 11px; margin-top: 9px; border-radius: 10px;
+  background: rgba(1, 186, 239, 0.08);
+  border: 1px solid rgba(1, 186, 239, 0.22);
+  font-weight: 600;
+}
+.note { background: var(--in); border-radius: 10px; padding: 9px 11px; margin-top: 8px; }
+
+/* Date Nav */
+.dt {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--card); border-radius: 13px; padding: 6px;
+  border: 1px solid var(--bd); box-shadow: var(--sh);
+}
+.dt b { flex: 1; text-align: center; font-size: 14.5px; }
+
+/* Grids */
+.big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.stg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 11px; }
+.stl { background: var(--card); border: 1px solid var(--bd); border-radius: 13px; padding: 10px 6px; text-align: center; box-shadow: var(--sh); }
+.stl b { display: block; font-size: 21px; font-weight: 800; }
+.stl span { font-size: 11px; color: var(--mu); }
+
+.gg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gt {
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: start;
+  padding: 13px; border: 1px solid var(--bd); border-radius: 14px;
+  background: var(--card); color: var(--tx); font-family: inherit; min-height: 110px; cursor: pointer;
+}
+.gt b { font-size: 24px; font-weight: 800; }
+.gt:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 82px; }
+.gb { display: block; width: 100%; height: 6px; background: var(--in); border-radius: 6px; margin-top: auto; overflow: hidden; }
+.gb i { display: block; height: 100%; border-radius: 6px; }
+
+/* Map Card */
+.mapc { padding: 10px; }
+.map-wrap { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--bd); background: var(--in); }
+
+/* Segmented Control */
+.seg { display: flex; background: var(--in); border-radius: 10px; padding: 3px; border: 1px solid var(--bd); margin-top: 9px; }
+.seg button {
+  flex: 1; border: 0; background: none; padding: 8px 4px; border-radius: 8px;
+  font-size: 13px; color: var(--mu); font-family: inherit; font-weight: 600; cursor: pointer;
+}
+.seg button.on { background: var(--card); color: var(--ac); box-shadow: var(--sh); }
+
+/* Store Cards */
+.si {
+  display: flex; gap: 10px; align-items: center;
+  background: var(--card); border: 1px solid var(--bd);
+  border-radius: 13px; padding: 11px; margin-bottom: 8px; cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.si:hover { border-color: var(--ac2); }
+details .si { background: var(--in); border-color: transparent; box-shadow: none; }
+.si b { font-size: 14px; display: block; word-break: break-word; }
+.av {
+  width: 38px; height: 38px; border-radius: 10px;
+  color: #fff; font-weight: 800; font-size: 12px;
+  display: flex; align-items: center; justify-content: center; flex: none;
+}
+.cr { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.fl { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
+.fl::-webkit-scrollbar { display: none; }
+
+/* Bottom Nav (5 Tabs) */
+.nav {
+  position: fixed; bottom: 0; inset-inline: 0;
+  background: var(--card); border-top: 1px solid var(--bd);
+  display: flex; justify-content: center;
+  padding: 0 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+}
+.nav button {
+  flex: 1; max-width: 130px; background: none; border: 0;
+  color: var(--mu); font-size: 10.5px; font-weight: 600;
+  padding: 9px 0 6px; position: relative; font-family: inherit; cursor: pointer;
+}
+.nav button svg {
+  display: block; margin: 0 auto 3px; width: 22px; height: 22px;
+  stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.nav button.on { color: var(--ac); }
+.nav button.on::before {
+  content: ""; position: absolute; top: 0; left: 22%; right: 22%;
+  height: 3px; border-radius: 0 0 3px 3px; background: var(--tl);
+}
+
+/* FAB */
+.fab {
+  position: fixed; left: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  width: 52px; height: 52px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--ac), var(--tl));
+  color: #fff; border: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 11; box-shadow: 0 6px 20px rgba(11, 79, 108, 0.35); cursor: pointer;
+}
+.fab svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; }
+
+/* Drawers & Sheets */
+.bk { position: fixed; inset: 0; background: rgba(7, 17, 26, 0.52); z-index: 24; }
+.dr {
+  position: fixed; top: 0; bottom: 0; left: 0; width: min(100%, 480px);
+  background: var(--bg); z-index: 25; overflow-y: auto;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(28px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 0 35px rgba(0, 0, 0, 0.35);
+}
+.ov {
+  position: fixed; inset: 0; background: rgba(7, 17, 26, 0.55);
+  z-index: 30; display: flex; align-items: flex-end; justify-content: center;
+}
+.sh {
+  background: var(--card); width: 100%; max-width: 560px;
+  border-radius: 20px 20px 0 0;
+  padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: 88vh; overflow-y: auto;
+}
+.qg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.qg button {
+  padding: 13px 10px; border: 1px solid var(--bd); background: var(--in);
+  border-radius: 12px; color: var(--tx); font-size: 14px; font-weight: 600;
+  font-family: inherit; cursor: pointer;
+}
+.sc { display: flex; gap: 8px; margin: 10px 0; }
+.sc button {
+  flex: 1; padding: 11px 0; font-size: 16px; font-weight: 700;
+  border: 1px solid var(--bd); background: var(--in); color: var(--tx);
+  border-radius: 10px; cursor: pointer;
+}
+.sc button.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+
+.toast {
+  position: fixed; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); left: 50%;
+  transform: translate(-50%, 20px);
+  background: var(--tx); color: var(--card);
+  padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px;
+  opacity: 0; pointer-events: none; transition: 0.25s; z-index: 40;
+  max-width: 90%; text-align: center;
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+summary::-webkit-details-marker { display: none; }
+</style>
+</head>
+<body>
+
+<div class="hero" id="hero">
+  <div class="wrap hero-in">
+    <button class="srch" onclick="openSrch()" aria-label="חיפוש">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+    <button class="syncb" id="syncBtn" onclick="syncFromSheet(true)" aria-label="סנכרון מ-Google Sheets" title="סנכרון חי מ-Google Sheets">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <h1 id="hg">היום</h1>
+    <div class="s" id="hs"></div>
+    <div class="pg"><i id="pb"></i></div>
+  </div>
+</div>
+
+<div class="wrap up" id="app"></div>
+<div class="nav" id="nav"></div>
+<button class="fab" onclick="qkOpen()" aria-label="פעולות מהירות">
+  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<div id="dr"></div>
+<div id="ov"></div>
+<div id="sr"></div>
+<div class="toast" id="ts"></div>
+
+<script>
+const KEY = 'fieldVisitsAppV6';
+const SHEET_ID = '1yXFmP4s84DLitZQHUEzlNtyFy1dQxw4sEbkR5nx7PvA';
+
+// ===== All 47 Real Stores + Warehouse/Events =====
+const D = {
+  stores: [
+    // Special & Warehouse
+    {id:"gen", name:"📌 משימות כלליות", city:"", loc:"", freq:0, visits:0, status:"", ev:1, sos:0, addr:"", nl:[{id:"gn1", text:"יעדי דצמבר 2026: אקטיביטי 30 נציגים (18/30 = 60%), אינסטגרם 100 עוקבים (44/100 = 44%).", date:"2026-12-01"}], reps:[]},
+    {id:"s50", name:"🏭 YAKOM STORAGE (מחסן)", city:"", loc:"", freq:0, visits:0, status:"", ev:1, sos:0, addr:"", nl:[], reps:[]},
+    {id:"s60", name:"Dynamica Kfar Saba Arim Mall", city:"", loc:"", freq:0, visits:0, status:"", ev:1, sos:0, addr:"קניון ערים כפר סבא", nl:[], reps:[]},
+    {id:"s68", name:"Team meeting – Impact (דוד המלך 1, ת\"א)", city:"", loc:"", freq:0, visits:0, status:"", ev:1, sos:0, addr:"דוד המלך 1, תל אביב", nl:[], reps:[]},
+
+    // Bat Yam (s0 - s7) — #0d9488
+    {id:"s0", name:"ALM Bat Yam Bat Yam Mall", city:"Bat Yam", loc:"Bat Yam Mall", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r0", name:"יאן", role:"נציג", phone:"0549292818"}]},
+    {id:"s1", name:"BUG Bat Yam Bat Yam Mall", city:"Bat Yam", loc:"Bat Yam Mall", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r1a", name:"דוד", role:"מנהל", phone:"0522593774"},{id:"r1b", name:"אילן", role:"מאסטר", phone:"0545635353"}]},
+    {id:"s2", name:"Dynamica Bat Yam Bat Yam Mall Store", city:"Bat Yam", loc:"Bat Yam Mall", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r2a", name:"שחר", role:"מנהלת", phone:"0508834383"},{id:"r2b", name:"זוהר", role:"", phone:"0544970667"}]},
+    {id:"s3", name:"HOT Bat Yam Mall", city:"Bat Yam", loc:"Bat Yam Mall", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r3a", name:"ספיר", role:"", phone:"0543990809"},{id:"r3b", name:"דיאנה", role:"", phone:"0533699960"}]},
+    {id:"s4", name:"IR Suny Maor 2001 Bat Yam", city:"Bat Yam", loc:"Bat Yam Mall", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r4", name:"מאור", role:"בעלים", phone:"0506971164"}]},
+    {id:"s5", name:"Machsaney Hashmal Bat Yam Mall", city:"Bat Yam", loc:"Bat Yam Mall", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r5a", name:"יוני", role:"נציג", phone:"0587575585"},{id:"r5b", name:"אבי ארמה", role:"", phone:"0542087955"}]},
+    {id:"s6", name:"Pellephone Bat Yam Mall", city:"Bat Yam", loc:"Bat Yam Mall", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r6", name:"אריאל", role:"", phone:"0523770433"}]},
+    {id:"s7", name:"SES Bat Yam Mall", city:"Bat Yam", loc:"Bat Yam Mall", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"יוספטל 92, בת ים", nl:[], reps:[{id:"r7a", name:"אנדריי", role:"מנהל", phone:"0544404189"},{id:"r7b", name:"איליה", role:"", phone:"0543909255"}]},
+
+    // Holon (s8 - s17) — #6366f1
+    {id:"s8", name:"BUG Holon Azrieli Mall", city:"Holon", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"גולדה מאיר 7, חולון", nl:[], reps:[{id:"r8a", name:"לירון", role:"מנהל", phone:"0546762422"},{id:"r8b", name:"רועי", role:"", phone:"0503324030"}]},
+    {id:"s9", name:"Dynamica Holon Azrieli Mall", city:"Holon", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"גולדה מאיר 7, חולון", nl:[], reps:[{id:"r9a", name:"דין", role:"", phone:"0549458500"},{id:"r9b", name:"אורן", role:"", phone:"0545304776"}]},
+    {id:"s10", name:"HOT Holon Azrieli Mall", city:"Holon", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"גולדה מאיר 7, חולון", nl:[], reps:[{id:"r10a", name:"יונתן", role:"מנהל", phone:""},{id:"r10b", name:"אמר", role:"", phone:"0533012409"}]},
+    {id:"s11", name:"Icell Holon Azrieli Mall", city:"Holon", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"גולדה מאיר 7, חולון", nl:[], reps:[{id:"r11", name:"אריאל", role:"", phone:"0522561148"}]},
+    {id:"s12", name:"IR Cellcom Profesor Phone Holon", city:"Holon", loc:"Ha Histadrot 143", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"ההסתדרות 143, חולון", nl:[], reps:[{id:"r12", name:"עדי", role:"", phone:""}]},
+    {id:"s13", name:"ALM Holon Ha Peled 7", city:"Holon", loc:"Ha Peled 7", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"הפלד 7, חולון", nl:[], reps:[{id:"r13a", name:"אריאל", role:"", phone:"0526100884"},{id:"r13b", name:"נורה", role:"", phone:"0502945498"}]},
+    {id:"s14", name:"Machsaney Hashmal Holon Ha Peled 7 (Near Rami Levi)", city:"Holon", loc:"Ha Peled 7 (Near Rami Levi)", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"הפלד 7, חולון", nl:[], reps:[{id:"r14a", name:"שגיא", role:"", phone:"0527077233"},{id:"r14b", name:"אורן משולם", role:"", phone:"0503237611"}]},
+    {id:"s15", name:"IR Cellcom AG Cellular Holon", city:"Holon", loc:"Sokolov 61", freq:1, visits:1, status:"OK", ev:0, sos:0, addr:"סוקולוב 61, חולון", nl:[], reps:[{id:"r15", name:"אבי", role:"", phone:"0543239323"}]},
+    {id:"s16", name:"IR Suny Cell Empire Holon", city:"Holon", loc:"Sokolov 61", freq:1, visits:1, status:"OK", ev:0, sos:0, addr:"סוקולוב 61, חולון", nl:[], reps:[{id:"r16", name:"דניאל", role:"", phone:"0545537009"}]},
+    {id:"s17", name:"IR Suny Stop Cellular Holon", city:"Holon", loc:"Yosef Aharonovich 92", freq:1, visits:1, status:"OK", ev:0, sos:0, addr:"יוסף אהרונוביץ' 92, חולון", nl:[], reps:[{id:"r17", name:"שלומי", role:"", phone:"0544867474"}]},
+
+    // Petach Tikva (s18 - s38) — #f59e0b
+    {id:"s18", name:"IR Cellcom L.A Phone Petach Tikva", city:"Petach Tikva", loc:"Ahagana 14", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:1, addr:"ההגנה 14, פתח תקווה", nl:[], reps:[{id:"r18", name:"אריאל", role:"", phone:"0544386436"}]},
+    {id:"s19", name:"ALM Petach Tikva Avnat Mall", city:"Petach Tikva", loc:"Avnat Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:1, addr:"ז'בוטינסקי 72, פתח תקווה", nl:[], reps:[{id:"r19a", name:"בן", role:"מנהל", phone:"0502992692"},{id:"r19b", name:"רונן", role:"", phone:"0502148141"}]},
+    {id:"s20", name:"BUG Petach Tikva Avnat Mall", city:"Petach Tikva", loc:"Avnat Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"ז'בוטינסקי 72, פתח תקווה", nl:[], reps:[{id:"r20a", name:"רן", role:"מנהל", phone:"0503151743"},{id:"r20b", name:"אורי", role:"", phone:"0548110389"}]},
+    {id:"s21", name:"Dynamica+ Petach Tikva Avnat Mall", city:"Petach Tikva", loc:"Avnat Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"ז'בוטינסקי 72, פתח תקווה", nl:[], reps:[{id:"r21a", name:"ינון", role:"מנהל", phone:"0528181300"},{id:"r21b", name:"מיה", role:"", phone:"0532720658"}]},
+    {id:"s22", name:"HOT Petach Tikva Avnat Mall", city:"Petach Tikva", loc:"Avnat Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"ז'בוטינסקי 72, פתח תקווה", nl:[], reps:[{id:"r22", name:"רבקה", role:"", phone:""}]},
+    {id:"s23", name:"Partner Petach Tikva Avnat Mall", city:"Petach Tikva", loc:"Avnat Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"ז'בוטינסקי 72, פתח תקווה", nl:[], reps:[{id:"r23a", name:"שקד", role:"מנהלת", phone:"0508822485"},{id:"r23b", name:"אבי", role:"מנהל", phone:"0556665477"}]},
+    {id:"s24", name:"SES Petach Tikva B Center (Sgula)", city:"Petach Tikva", loc:"B Center (Sgula)", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"סגולה, פתח תקווה", nl:[], reps:[{id:"r24a", name:"ניר", role:"מנהל", phone:"0526840388"},{id:"r24b", name:"לוטם", role:"", phone:"0533369361"}]},
+    {id:"s25", name:"IR Cellcom S Phone Petach Tikva", city:"Petach Tikva", loc:"baron hirsh 32", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:1, addr:"הברון הירש 32, פתח תקווה", nl:[], reps:[{id:"r25", name:"שלומי", role:"", phone:"0506487475"}]},
+    {id:"s26", name:"IR Suny Go Mobile Petach Tikva", city:"Petach Tikva", loc:"Ben Zzion Galis 30", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"בן ציון גליס 30, פתח תקווה", nl:[], reps:[{id:"r26", name:"יאיר", role:"", phone:"0507717347"}]},
+    {id:"s27", name:"IR Suny U.P. Tikshoret Petach Tikva", city:"Petach Tikva", loc:"Gisin 63", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"גיסין 63, פתח תקווה", nl:[], reps:[{id:"r27a", name:"איתי", role:"", phone:"0525745559"},{id:"r27b", name:"ודים", role:"", phone:"0544673330"}]},
+    {id:"s28", name:"Shekem Petach Tikva Ha Rav Pinto 1 (Sgula)", city:"Petach Tikva", loc:"Ha Rav Pinto 1 (Sgula)", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"הרב פינטו 1, סגולה, פתח תקווה", nl:[], reps:[{id:"r28", name:"עאבד", role:"", phone:"0543103331"}]},
+    {id:"s29", name:"ALM Petach Tikva Ha Rav Pinto 20 (Sgula)", city:"Petach Tikva", loc:"Ha Rav Pinto 20 (Sgula)", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"הרב פינטו 20, סגולה, פתח תקווה", nl:[], reps:[{id:"r29", name:"אוריאל", role:"נציג", phone:"0546337703"}]},
+    {id:"s30", name:"Big Electric Petach Tikva Ha Rav Pinto 20 (Sgula)", city:"Petach Tikva", loc:"Ha Rav Pinto 20 (Sgula)", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"הרב פינטו 20, סגולה, פתח תקווה", nl:[], reps:[{id:"r30", name:"אליחי", role:"", phone:"0526435516"}]},
+    {id:"s31", name:"HOT Petach Tikva Ha Rav Pinto 20 (Sgula)", city:"Petach Tikva", loc:"Ha Rav Pinto 20 (Sgula)", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"הרב פינטו 20, סגולה, פתח תקווה", nl:[], reps:[{id:"r31", name:"אוראל", role:"מנהל", phone:"0549785525"}]},
+    {id:"s32", name:"Machsaney Hashmal Petach Tikva Ha Rav Pinto 20 (Sgula)", city:"Petach Tikva", loc:"Ha Rav Pinto 20 (Sgula)", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"הרב פינטו 20, סגולה, פתח תקווה", nl:[], reps:[{id:"r32", name:"גבריאל", role:"", phone:"0538281707"}]},
+    {id:"s33", name:"IR Cellcom S Phone Haim Ozer Petah Tikva", city:"Petach Tikva", loc:"Haim Ozer 12", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"חיים עוזר 12, פתח תקווה", nl:[], reps:[]},
+    {id:"s34", name:"Machsaney Hashmal Petach Tikva Jabotinsky 72", city:"Petach Tikva", loc:"Jabotinsky 72", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"ז'בוטינסקי 72, פתח תקווה", nl:[], reps:[]},
+    {id:"s35", name:"IR Cellcom Nextceh Petach Tikva", city:"Petach Tikva", loc:"Lohmi hagetu 30", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:1, addr:"לוחמי הגטו 30, פתח תקווה", nl:[], reps:[]},
+    {id:"s36", name:"Pellephone Petach Tikva Ofer Park Employee store", city:"Petach Tikva", loc:"Ofer Park Employee store", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:1, addr:"פארק עופר, פתח תקווה", nl:[], reps:[]},
+    {id:"s37", name:"Icell Petach Tikva Sirkin Mall", city:"Petach Tikva", loc:"Sirkin Mall", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:1, addr:"קניון סירקין, פתח תקווה", nl:[], reps:[{id:"r37", name:"ספיר", role:"", phone:"0532856378"}]},
+    {id:"s38", name:"Pellephone Petach Tikva Yachin Center", city:"Petach Tikva", loc:"Yachin Center", freq:4, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"מרכז יכין, פתח תקווה", nl:[], reps:[{id:"r38", name:"מוחמד", role:"", phone:""}]},
+
+    // Tel Aviv (s39 - s46, s64) — #ec4899
+    {id:"s39", name:"BUG Tel Aviv Azrieli Mall", city:"Tel Aviv", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 132, ת\"א", nl:[], reps:[{id:"r39a", name:"אדיר", role:"", phone:"0503151757"},{id:"r39b", name:"כפיר", role:"", phone:""}]},
+    {id:"s40", name:"Dynamica Tel Aviv Azrieli Mall", city:"Tel Aviv", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 132, ת\"א", nl:[], reps:[{id:"r40", name:"אביב", role:"", phone:"0507716559"}]},
+    {id:"s41", name:"RED Tel Aviv Azrieli Mall", city:"Tel Aviv", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 132, ת\"א", nl:[], reps:[{id:"r41a", name:"רן", role:"נציג", phone:"0507333437"},{id:"r41b", name:"זוהר", role:"", phone:"0534284050"}]},
+    {id:"s42", name:"Machsaney Hashmal Tel Aviv Azrieli Mall", city:"Tel Aviv", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 132, ת\"א", nl:[], reps:[{id:"r42", name:"יונתן", role:"מאסטר", phone:"0505495071"}]},
+    {id:"s43", name:"Partner Tel Aviv Azrieli Mall", city:"Tel Aviv", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 132, ת\"א", nl:[], reps:[{id:"r43", name:"סנצז", role:"", phone:"0524366660"}]},
+    {id:"s44", name:"Pellephone Tel Aviv Azrieli Mall", city:"Tel Aviv", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 132, ת\"א", nl:[], reps:[{id:"r44a", name:"יוליה", role:"מנהלת", phone:""},{id:"r44b", name:"אגם", role:"", phone:"0509141888"}]},
+    {id:"s45", name:"SES Tel Aviv Azrieli Mall", city:"Tel Aviv", loc:"Azrieli Mall", freq:4, visits:1, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 132, ת\"א", nl:[], reps:[{id:"r45", name:"זיו", role:"נציג", phone:"0584495959"}]},
+    {id:"s46", name:"Pellephone Hashkal Kiryat HaMemshala Tel Aviv", city:"Tel Aviv", loc:"Menachem Begin 125", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"מנחם בגין 125, ת\"א", nl:[], reps:[{id:"r46", name:"אהובה", role:"", phone:"0502235486"}]},
+    {id:"s64", name:"IR Go Mobile Dizengoff", city:"Tel Aviv", loc:"Dizengoff", freq:1, visits:0, status:"חסר ביקורים", ev:0, sos:0, addr:"דיזנגוף, תל אביב", nl:[], reps:[]}
+  ],
+  plan: {
+    "2026-12-20": ["s34","s19","s20","s21","s22","s23","s37"],
+    "2026-12-21": ["s39","s40","s41","s42","s43","s44","s45"],
+    "2026-12-22": ["s68","s34","s33"],
+    "2026-12-23": ["s9","s10","s11","s13","s14","s8"],
+    "2026-12-24": ["s43","s0","s1","s2","s3","s5","s6","s7","s4"]
+  },
+  vis: {},
+  ck: {},
+  ds: {},
+  tasks: [
+    {id:"t1", sid:"s34", text:"פירוק והשארת המכשירים בכספת הסניף, תיעוד RDU – 20/12", done:0},
+    {id:"t2", sid:"s22", text:"לפרק RDU S26 Ultra HOT (IMEI 350145971346381) – מכשיר תקול, מסך שבור (תיקון בהוט)", done:0},
+    {id:"t3", sid:"s44", text:"ריג׳קט: ניקוי יסודי של כל התצוגה והחלפת קריידלים", done:0},
+    {id:"t4", sid:"s33", text:"ביקורת ומעבר מכשירים ממגש לשולחן תצוגה – 22/12", done:0},
+    {id:"t5", sid:"s20", text:"התקנת G1 – FOLD 8 ULTRA", done:0},
+    {id:"t6", sid:"s39", text:"התקנת G1 – FOLD 8 ULTRA", done:0},
+    {id:"t7", sid:"s43", text:"סגירת הדוכן: פירוק מכשירים ותיעוד RDU – 24/12", done:0},
+    {id:"t8", sid:"s7", text:"לפרק RDU S25 SES Blue (IMEI 356955960502818) ולהחזיר למחסן", done:0},
+    {id:"t9", sid:"s45", text:"לפרק RDU S25 Edge SES (IMEI 350824960514908) ולהחזיר למחסן", done:0},
+    {id:"t10", sid:"gen", text:"שליחת לוז יומי כל בוקר ועדכון סוף יום בקבוצה", done:0},
+    {id:"t11", sid:"s45", text:"לפרק RDU S25 Plus SES Silver (IMEI 350579292086468) ולהחזיר למחסן", done:0},
+    {id:"t12", sid:"s45", text:"לפרק RDU S25 Ultra SES Gray (IMEI 352246820420787) ולהחזיר למחסן", done:0},
+    {id:"t13", sid:"s24", text:"לפרק RDU S25 SES Blue (IMEI 356955960501620) ולהחזיר למחסן", done:0},
+    {id:"t14", sid:"s24", text:"לפרק RDU S25 Ultra SES Blue (IMEI 352246820520867) ולהחזיר למחסן", done:0},
+    {id:"t15", sid:"s7", text:"לפרק RDU S25 Ultra SES Blue (IMEI 352246820521287) ולהחזיר למחסן", done:0}
+  ],
+  dev: [
+    {id:"d0", name:"RDU TAB S10 FE", imei:"356160460347802", task:"להחזיר למחסן", note:"טאבלט אישי ישן", done:0},
+    {id:"d1", name:"RDU TAB S10 Plus", imei:"355200990094960", task:"פורק", note:"להחזיר למחסן", done:0},
+    {id:"d2", name:"RDU TAB S11 Ultra", imei:"350502740176137", task:"פורק", note:"להחזיר למחסן", done:0},
+    {id:"d3", name:"RDU Watch 8 Large SES", imei:"RFAY71CKF1N", task:"פורק", note:"להחזיר למחסן", done:0},
+    {id:"d4", name:"RDU Watch 8 Small SES", imei:"RFAY71CN2KF", task:"פורק", note:"להחזיר למחסן", done:0},
+    {id:"d5", name:"RDU S25 Edge SES", imei:"350824960514908", task:"לפרק", note:"SES Tel Aviv Azrieli Mall · להחזיר למחסן", done:0},
+    {id:"d6", name:"RDU S25 Plus SES Silver", imei:"350579292086468", task:"לפרק", note:"SES Tel Aviv Azrieli Mall · להחזיר למחסן", done:0},
+    {id:"d7", name:"RDU S25 Ultra SES Gray", imei:"352246820420787", task:"לפרק", note:"SES Tel Aviv Azrieli Mall · להחזיר למחסן", done:0},
+    {id:"d8", name:"RDU S25 SES Blue", imei:"356955960501620", task:"לפרק", note:"SES Petach Tikva B Center (Sgula) · להחזיר למחסן", done:0},
+    {id:"d9", name:"RDU S25 Ultra SES Blue", imei:"352246820520867", task:"לפרק", note:"SES Petach Tikva B Center (Sgula) · להחזיר למחסן", done:0},
+    {id:"d10", name:"RDU S25 SES Blue", imei:"356955960502818", task:"לפרק", note:"SES Bat Yam Mall · להחזיר למחסן", done:0},
+    {id:"d11", name:"RDU S25 Ultra SES Blue", imei:"352246820521287", task:"לפרק", note:"SES Bat Yam Mall · להחזיר למחסן", done:0},
+    {id:"d12", name:"RDU S26 Ultra HOT", imei:"350145971346381", task:"לפרק", note:"HOT Petach Tikva Avnat Mall · מכשיר תקול, מסך שבור (תיקון בהוט)", done:0}
+  ],
+  g: { at: 30, from: "2026-11-30", m: "דצמבר" },
+  ig: { goal: 100, start: "2026-11-24", end: "2026-12-24" },
+  al: [
+    // November History (24 entries, 40 reps)
+    {id:"n1", sid:"s1", date:"2026-11-12", n:3, names:"", store:"BUG Bat Yam Bat Yam Mall"},
+    {id:"n2", sid:"s2", date:"2026-11-12", n:2, names:"זהר, לורן", store:"Dynamica Bat Yam Bat Yam Mall Store"},
+    {id:"n3", sid:"s3", date:"2026-11-12", n:3, names:"כלל החנות", store:"HOT Bat Yam Mall"},
+    {id:"n4", sid:"s5", date:"2026-11-12", n:1, names:"יוני", store:"Machsaney Hashmal Bat Yam Mall"},
+    {id:"n5", sid:"s7", date:"2026-11-12", n:3, names:"כלל החנות", store:"SES Bat Yam Mall"},
+    {id:"n6", sid:"s10", date:"2026-11-12", n:2, names:"אמר, דניאל", store:"HOT Holon Azrieli Mall"},
+    {id:"n7", sid:"s25", date:"2026-11-15", n:1, names:"שלומי", store:"IR Cellcom S Phone Petach Tikva"},
+    {id:"n8", sid:"s37", date:"2026-11-15", n:1, names:"", store:"Icell Petach Tikva Sirkin Mall"},
+    {id:"n9", sid:"s45", date:"2026-11-16", n:1, names:"זיו", store:"SES Tel Aviv Azrieli Mall"},
+    {id:"n10", sid:"s39", date:"2026-11-16", n:2, names:"שי, טל", store:"BUG Tel Aviv Azrieli Mall"},
+    {id:"n11", sid:"s43", date:"2026-11-16", n:1, names:"נדב", store:"Partner Tel Aviv Azrieli Mall"},
+    {id:"n12", sid:"s41", date:"2026-11-16", n:2, names:"רן, מיכאל", store:"RED Tel Aviv Azrieli Mall"},
+    {id:"n13", sid:"s14", date:"2026-11-17", n:1, names:"שגיא", store:"Machsaney Hashmal Holon Ha Peled 7 (Near Rami Levi)"},
+    {id:"n14", sid:"s8", date:"2026-11-17", n:1, names:"לירון", store:"BUG Holon Azrieli Mall"},
+    {id:"n15", sid:"s11", date:"2026-11-17", n:1, names:"רינה", store:"Icell Holon Azrieli Mall"},
+    {id:"n16", sid:"s26", date:"2026-11-18", n:1, names:"יאיר", store:"IR Suny Go Mobile Petach Tikva"},
+    {id:"n17", sid:"s32", date:"2026-11-18", n:2, names:"צחי ומנשה", store:"Machsaney Hashmal Petach Tikva Ha Rav Pinto 20 (Sgula)"},
+    {id:"n18", sid:"s21", date:"2026-11-18", n:5, names:"אליאם, מיה, ליה, יוסף, סהר", store:"Dynamica+ Petach Tikva Avnat Mall"},
+    {id:"n19", sid:"s22", date:"2026-11-18", n:1, names:"רבקה", store:"HOT Petach Tikva Avnat Mall"},
+    {id:"n20", sid:"s6", date:"2026-11-19", n:2, names:"עידן אליאור", store:"Pellephone Bat Yam Mall"},
+    {id:"n21", sid:"s22", date:"2026-11-22", n:1, names:"מיי גלצר", store:"HOT Petach Tikva Avnat Mall"},
+    {id:"n22", sid:"s10", date:"2026-11-23", n:1, names:"טיגיס", store:"HOT Holon Azrieli Mall"},
+    {id:"n23", sid:"s42", date:"2026-11-24", n:1, names:"אבי", store:"Machsaney Hashmal Tel Aviv Azrieli Mall"},
+    {id:"n24", sid:"s45", date:"2026-11-24", n:1, names:"דניאל", store:"SES Tel Aviv Azrieli Mall"},
+    // December (14 entries, 18 reps)
+    {id:"d1", sid:"s10", date:"2026-12-02", n:2, names:"טיגיס אמר", store:"HOT Holon Azrieli Mall"},
+    {id:"d2", sid:"s5", date:"2026-12-03", n:1, names:"יוני", store:"Machsaney Hashmal Bat Yam Mall"},
+    {id:"d3", sid:"s40", date:"2026-12-07", n:1, names:"אביב", store:"Dynamica Tel Aviv Azrieli Mall"},
+    {id:"d4", sid:"s40", date:"2026-12-07", n:1, names:"שיראל", store:"Dynamica Tel Aviv Azrieli Mall"},
+    {id:"d5", sid:"s41", date:"2026-12-07", n:1, names:"רן", store:"RED Tel Aviv Azrieli Mall"},
+    {id:"d6", sid:"s45", date:"2026-12-07", n:2, names:"דניאל, גאמי", store:"SES Tel Aviv Azrieli Mall"},
+    {id:"d7", sid:"s45", date:"2026-12-07", n:1, names:"זיו", store:"SES Tel Aviv Azrieli Mall"},
+    {id:"d8", sid:"s22", date:"2026-12-13", n:1, names:"רבקה", store:"HOT Petach Tikva Avnat Mall"},
+    {id:"d9", sid:"s39", date:"2026-12-14", n:1, names:"טל", store:"BUG Tel Aviv Azrieli Mall"},
+    {id:"d10", sid:"s41", date:"2026-12-14", n:1, names:"זוהר", store:"RED Tel Aviv Azrieli Mall"},
+    {id:"d11", sid:"s24", date:"2026-12-15", n:2, names:"ניר, לוטם", store:"SES Petach Tikva B Center (Sgula)"},
+    {id:"d12", sid:"s26", date:"2026-12-15", n:2, names:"יאיר, בן", store:"IR Suny Go Mobile Petach Tikva"},
+    {id:"d13", sid:"s11", date:"2026-12-16", n:1, names:"לידור", store:"Icell Holon Azrieli Mall"},
+    {id:"d14", sid:"s14", date:"2026-12-16", n:1, names:"אורן משולם", store:"Machsaney Hashmal Holon Ha Peled 7 (Near Rami Levi)"}
+  ],
+  il: [
+    // Instagram (27 entries, 44 followers across 19 unique stores)
+    {id:"i1", sid:"s41", date:"2026-11-24", n:2, names:"זוהר, מרוואה", store:"RED Tel Aviv Azrieli Mall"},
+    {id:"i2", sid:"s45", date:"2026-11-24", n:1, names:"דניאל", store:"SES Tel Aviv Azrieli Mall"},
+    {id:"i3", sid:"s39", date:"2026-11-24", n:2, names:"כפיר ומיכאל", store:"BUG Tel Aviv Azrieli Mall"},
+    {id:"i4", sid:"s42", date:"2026-11-24", n:1, names:"אליסה", store:"Machsaney Hashmal Tel Aviv Azrieli Mall"},
+    {id:"i5", sid:"s43", date:"2026-11-24", n:1, names:"נדב", store:"Partner Tel Aviv Azrieli Mall"},
+    {id:"i6", sid:"s44", date:"2026-11-24", n:2, names:"אגם, נטלי", store:"Pellephone Tel Aviv Azrieli Mall"},
+    {id:"i7", sid:"s40", date:"2026-11-24", n:1, names:"תגל", store:"Dynamica Tel Aviv Azrieli Mall"},
+    {id:"i8", sid:"s21", date:"2026-11-25", n:2, names:"מיה ליה", store:"Dynamica+ Petach Tikva Avnat Mall"},
+    {id:"i9", sid:"s1", date:"2026-11-26", n:1, names:"אדם", store:"BUG Bat Yam Bat Yam Mall"},
+    {id:"i10", sid:"s3", date:"2026-11-26", n:3, names:"דיאנה דניאל ליאן", store:"HOT Bat Yam Mall"},
+    {id:"i11", sid:"s7", date:"2026-11-26", n:1, names:"מאיר", store:"SES Bat Yam Mall"},
+    {id:"i12", sid:"s10", date:"2026-12-02", n:2, names:"טיגיס אמר", store:"HOT Holon Azrieli Mall"},
+    {id:"i13", sid:"s11", date:"2026-12-02", n:1, names:"רינת", store:"Icell Holon Azrieli Mall"},
+    {id:"i14", sid:"s9", date:"2026-12-02", n:1, names:"אוראל", store:"Dynamica Holon Azrieli Mall"},
+    {id:"i15", sid:"s14", date:"2026-12-02", n:3, names:"שגיא, הדר, מלכה", store:"Machsaney Hashmal Holon Ha Peled 7 (Near Rami Levi)"},
+    {id:"i16", sid:"s5", date:"2026-12-03", n:3, names:"יוני, עידן, אופל", store:"Machsaney Hashmal Bat Yam Mall"},
+    {id:"i17", sid:"s5", date:"2026-12-03", n:1, names:"לירן", store:"Machsaney Hashmal Bat Yam Mall"},
+    {id:"i18", sid:"s3", date:"2026-12-03", n:1, names:"ליה", store:"HOT Bat Yam Mall"},
+    {id:"i19", sid:"s6", date:"2026-12-03", n:3, names:"אריאל, סוזנה, סהר", store:"Pellephone Bat Yam Mall"},
+    {id:"i20", sid:"s2", date:"2026-12-03", n:3, names:"שחר, זהר, עילאי", store:"Dynamica Bat Yam Bat Yam Mall Store"},
+    {id:"i21", sid:"s2", date:"2026-12-03", n:1, names:"קורן", store:"Dynamica Bat Yam Bat Yam Mall Store"},
+    {id:"i22", sid:"s2", date:"2026-12-03", n:1, names:"אלירן", store:"Dynamica Bat Yam Bat Yam Mall Store"},
+    {id:"i23", sid:"s23", date:"2026-12-06", n:2, names:"הודיה אביב", store:"Partner Petach Tikva Avnat Mall"},
+    {id:"i24", sid:"s40", date:"2026-12-07", n:2, names:"עדן, אביב", store:"Dynamica Tel Aviv Azrieli Mall"},
+    {id:"i25", sid:"s44", date:"2026-12-07", n:1, names:"רועי", store:"Pellephone Tel Aviv Azrieli Mall"},
+    {id:"i26", sid:"s40", date:"2026-12-07", n:1, names:"שיראל", store:"Dynamica Tel Aviv Azrieli Mall"},
+    {id:"i27", sid:"s45", date:"2026-12-07", n:1, names:"זיו", store:"SES Tel Aviv Azrieli Mall"}
+  ]
+};
+
+// ===== State Load / Save =====
+let S = null;
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) S = JSON.parse(raw);
+} catch (e) {}
+if (!S || !S.stores) {
+  S = Object.assign({}, JSON.parse(JSON.stringify(D)), {
+    tab: 'today', date: null, sel: null, q: '', f: 'all', tf: 'all', cf: '', vw: 'grp', mm: 'am'
+  });
+}
+S.tf = S.tf || 'all';
+S.vw = S.vw || 'grp';
+S.ds = S.ds || {};
+
+// Live sync status (in memory)
+let syncStatus = { ok: null, text: 'ממתין לסנכרון...', ts: '' };
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+function shift(dt, n) {
+  const d = new Date(dt + 'T12:00');
+  do { d.setDate(d.getDate() + n); } while (d.getDay() > 4);
+  return iso(d);
+}
+if (!S.date) {
+  const t = new Date();
+  S.date = t.getDay() > 4 ? shift(iso(t), 1) : iso(t);
+}
+
+// ===== Live Google Sheets Sync (non-destructive merge) =====
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cur = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQ) {
+      if (ch === '"' && next === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  if (!rows.length) return [];
+  const headers = rows[0].map(h => h.trim());
+  return rows.slice(1).filter(r => r.some(c => c.trim() !== '')).map(r => {
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
+    return obj;
+  });
+}
+
+async function fetchSheetTab(tabName) {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}&_t=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return parseCSV(await res.text());
+}
+
+async function syncFromSheet(manual) {
+  const btn = $('syncBtn');
+  if (btn) { btn.classList.add('spin'); btn.classList.remove('ok', 'err'); }
+  try {
+    const [tasks, devices, goals, plan] = await Promise.all([
+      fetchSheetTab('Tasks'),
+      fetchSheetTab('Devices'),
+      fetchSheetTab('Goals'),
+      fetchSheetTab('Plan')
+    ]);
+
+    // 1. Merge Plan (update only dates present in the sheet)
+    if (plan.length) {
+      plan.forEach(p => {
+        if (!p.date) return;
+        const sids = (p.store_ids || '').split(',').map(x => x.trim()).filter(Boolean);
+        if (sids.length) S.plan[p.date] = sids;
+      });
+    }
+
+    // 2. Merge Tasks (avoid duplicating tasks already matched by IMEI or text+sid)
+    if (tasks.length) {
+      tasks.forEach(rt => {
+        if (!rt.text) return;
+        const doneVal = (rt.done === '1' || String(rt.done).toLowerCase() === 'true') ? 1 : 0;
+        const imeiMatch = rt.text.match(/\b\d{15}\b/);
+        let existing = null;
+        if (imeiMatch) {
+          existing = S.tasks.find(x => x.text && x.text.includes(imeiMatch[0]));
+        }
+        if (!existing && rt.sid) {
+          existing = S.tasks.find(x => x.sid === rt.sid && x.text.trim() === rt.text.trim());
+        }
+        if (!existing && rt.id) {
+          existing = S.tasks.find(x => x.sheetId === rt.id);
+        }
+        if (existing) {
+          existing.sheetId = rt.id || existing.sheetId;
+          if (doneVal) existing.done = 1;
+        } else {
+          S.tasks.push({
+            id: uid(),
+            sheetId: rt.id || '',
+            sid: rt.sid || 'gen',
+            text: rt.text,
+            done: doneVal
+          });
+        }
+      });
+    }
+
+    // 3. Merge Devices (match by IMEI so all 13 devices are preserved and new ones added)
+    if (devices.length) {
+      devices.forEach(rd => {
+        if (!rd.name && !rd.imei) return;
+        const doneVal = (rd.done === '1' || String(rd.done).toLowerCase() === 'true') ? 1 : 0;
+        let existing = rd.imei ? S.dev.find(d => d.imei === rd.imei) : null;
+        if (!existing && rd.id) existing = S.dev.find(d => d.sheetId === rd.id);
+        const noteParts = [rd.store, rd.note].filter(Boolean).join(' · ');
+        if (existing) {
+          existing.sheetId = rd.id || existing.sheetId;
+          if (rd.task && !(existing.task === 'פורק' && rd.task === 'לפרק')) existing.task = rd.task;
+          if (doneVal) existing.done = 1;
+        } else {
+          S.dev.push({
+            id: uid(),
+            sheetId: rd.id || '',
+            name: rd.name || 'מכשיר RDU',
+            imei: rd.imei || '',
+            task: rd.task || 'לפרק',
+            note: noteParts,
+            done: doneVal
+          });
+        }
+      });
+    }
+
+    // 4. Merge Goals targets/dates from sheet (keeping full al/il logs intact)
+    if (goals.length) {
+      const gm = {};
+      goals.forEach(r => { if (r.key) gm[r.key] = r.value; });
+      if (gm.activity_target && !isNaN(+gm.activity_target)) S.g.at = +gm.activity_target;
+      if (gm.month) S.g.m = gm.month;
+      if (gm.instagram_target && !isNaN(+gm.instagram_target)) S.ig.goal = +gm.instagram_target;
+      if (gm.instagram_start) S.ig.start = gm.instagram_start;
+      if (gm.instagram_end) S.ig.end = gm.instagram_end;
+    }
+
+    save();
+    const now = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    syncStatus = { ok: true, text: 'מסונכרן עם FieldForce_Live_Data', ts: now };
+    if (btn) btn.classList.add('ok');
+    if (manual) toast('✓ סונכרן מול Google Sheets (' + now + ')');
+  } catch (e) {
+    syncStatus = { ok: false, text: 'מצב לא מקוון — מוצגים נתונים שמורים', ts: syncStatus.ts };
+    if (btn) btn.classList.add('err');
+    if (manual) toast('לא ניתן לסנכרן כרגע — מוצגים נתונים שמורים');
+  } finally {
+    if (btn) btn.classList.remove('spin');
+    render();
+  }
+}
+
+// ===== Regions & Store Types =====
+const CH = {'Bat Yam':'בת ים', 'Holon':'חולון', 'Tel Aviv':'תל אביב', 'Petach Tikva':'פתח תקווה'};
+const CC = {'Bat Yam':'#0d9488', 'Holon':'#6366f1', 'Tel Aviv':'#ec4899', 'Petach Tikva':'#f59e0b'};
+const HL = {
+  'Bat Yam Mall':'קניון בת ים', 'Azrieli Mall':'קניון עזריאלי', 'Avnat Mall':'קניון אבנת',
+  'Sgula':'סגולה', 'B Center (Sgula)':'B סנטר (סגולה)', 'Ha Rav Pinto 1 (Sgula)':'הרב פינטו 1 (סגולה)',
+  'Ha Rav Pinto 20 (Sgula)':'הרב פינטו 20 (סגולה)', 'Ha Peled 7':'הפלד 7',
+  'Ha Peled 7 (Near Rami Levi)':'הפלד 7 (ליד רמי לוי)', 'Sokolov 61':'סוקולוב 61',
+  'Yachin Center':'מרכז יכין', 'Sirkin Mall':'קניון סירקין', 'Dizengoff':'דיזנגוף',
+  'Menachem Begin 125':'מנחם בגין 125', 'Jabotinsky 72':"ז'בוטינסקי 72"
+};
+
+function storeType(s) {
+  if (!s || s.ev) return 'event';
+  const n = s.name;
+  if (/^IR\s+/i.test(n)) return 'ir';
+  if (/^SES\b/i.test(n)) return 'ses';
+  if (/^(ALM|BUG|Machsaney Hashmal|Shekem|Big Electric)\b/i.test(n)) return 'retail';
+  if (/^(HOT|Partner|Pellephone|Dynamica|RED|Icell)\b/i.test(n)) return 'carrier';
+  return 'other';
+}
+const TYPES = [
+  ['all', 'הכל', '#0b4f6c'],
+  ['retail', 'רשתות חשמל', '#0d9488'],
+  ['carrier', 'מפעילות סלולר', '#6366f1'],
+  ['ses', 'SES סמסונג', '#01baef'],
+  ['ir', 'פרטיות (IR)', '#f59e0b']
+];
+const TYPE_LBL = {retail:'רשת חשמל', carrier:'סלולר', ses:'SES', ir:'פרטית IR'};
+
+const st = id => S.stores.find(s => s.id === id);
+const openT = id => S.tasks.filter(t => t.sid === id && !t.done);
+const dlabel = d => new Date(d + 'T12:00').toLocaleDateString('he-IL', {weekday:'long', day:'numeric', month:'long'});
+const fdate = s => { const d = new Date(s + (s.length===10?'T12:00':'')); return d.toLocaleDateString('he-IL', {day:'numeric', month:'numeric'}); };
+
+const actDec = () => S.al.filter(x => x.date > S.g.from);
+const actCount = () => actDec().reduce((a, x) => a + (+x.n || 0), 0);
+const igCount = () => S.il.reduce((a, x) => a + (+x.n || 0), 0);
+const hasAct = sid => actDec().some(x => x.sid === sid);
+
+let gv = null, tcat = 'all', qk = false, so = false, sq = '', ask = null;
+
+function toast(m) {
+  const e = $('ts'); e.textContent = m; e.classList.add('on');
+  clearTimeout(window._t); window._t = setTimeout(() => e.classList.remove('on'), 2200);
+}
+function tab(t) { S.tab = t; S.sel = null; gv = null; save(); render(); window.scrollTo(0, 0); }
+function go(n) { S.date = shift(S.date, n); save(); render(); }
+function sel(id) { S.sel = id; render(); }
+function closeDr() { S.sel = null; render(); }
+function toggleSos(id) { const s = st(id); if (s) { s.sos = s.sos ? 0 : 1; save(); render(); toast(s.sos ? 'SOS הוחזר לביצוע' : 'SOS סומן כבוצע ✓'); } }
+function addTask(sid, v) { v = (v||'').trim(); if (!v) return; S.tasks.push({id:uid(), sid, text:v, done:0}); save(); render(); }
+function togT(id) { const t = S.tasks.find(x => x.id === id); if (t) { t.done = t.done ? 0 : 1; save(); render(); } }
+function delT(id) { S.tasks = S.tasks.filter(x => x.id !== id); save(); render(); }
+function visitDone(id) {
+  const k = S.date + ':' + id; S.vis[k] = !S.vis[k]; save(); render();
+  if (S.vis[k]) toast('✓ ביקור הושלם');
+}
+function ckTog(id, k) {
+  const key = S.date + ':' + id;
+  S.ck[key] = S.ck[key] || {};
+  S.ck[key][k] = S.ck[key][k] ? 0 : 1;
+  save(); render();
+}
+function addToday(id) {
+  const p = S.plan[S.date] = S.plan[S.date] || [];
+  if (!p.includes(id)) { p.push(id); save(); render(); toast('נוסף ללוז של היום ✓'); }
+  else toast('כבר בלוז של היום');
+}
+function addVisit(name) {
+  const s = S.stores.find(x => x.name === name); if (!s) return;
+  addToday(s.id);
+}
+function rmVisit(id) { S.plan[S.date] = (S.plan[S.date] || []).filter(x => x !== id); save(); render(); }
+function setDay(n) { S.ds[S.date] = Object.assign({}, S.ds[S.date], {score: n}); save(); render(); toast('הציון נשמר ⭐'); }
+
+function actAdd(sid, p) {
+  const nEl = $('an'+p+sid), nmEl = $('am'+p+sid);
+  const names = (nmEl ? nmEl.value.trim() : '');
+  let n = +(nEl ? nEl.value : 0) || 0;
+  if (!n && names) n = names.split(/[,،\n]/).filter(x => x.trim()).length;
+  if (!n) { toast('הזן כמות או שמות נציגים'); return; }
+  const s = st(sid);
+  S.al.push({id:uid(), sid, date:S.date, n, names, store:s ? s.name : ''});
+  save(); render(); toast('⚡ נוספו ' + n + ' נציגים');
+}
+function alDel(id) { if (!confirm('למחוק רשומת אקטיביטי?')) return; S.al = S.al.filter(x => x.id !== id); save(); render(); }
+
+function igAdd(sid, p) {
+  const nEl = $('in'+p+sid), nmEl = $('im'+p+sid);
+  const names = (nmEl ? nmEl.value.trim() : '');
+  let n = +(nEl ? nEl.value : 0) || 0;
+  if (!n && names) n = names.split(/[,،\n]/).filter(x => x.trim()).length;
+  if (!n) { toast('הזן כמות או שמות עוקבים'); return; }
+  const s = st(sid);
+  S.il.push({id:uid(), sid, date:S.date, n, names, store:s ? s.name : ''});
+  save(); render(); toast('📸 נוספו ' + n + ' עוקבים');
+}
+function igDel(id) { if (!confirm('למחוק רשומת אינסטגרם?')) return; S.il = S.il.filter(x => x.id !== id); save(); render(); }
+
+function copyEl(id) {
+  const e = $(id); if (!e) return;
+  try { e.select(); document.execCommand('copy'); toast('הועתק ✓'); } catch (x) { toast('סמן והעתק ידנית'); }
+}
+
+const navBtns = s => s.city ? `<div class="row sp"><a class="b g cp" style="flex:1;text-decoration:none" href="https://waze.com/ul?q=${encodeURIComponent(s.addr||s.city)}&navigate=yes" target="_blank" rel="noopener">🧭 Waze</a><a class="b g cp" style="flex:1;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.addr||s.city)}" target="_blank" rel="noopener">🗺️ Maps</a></div>` : '';
+const taskRow = t => `<div class="t ${t.done?'d':''}"><input type="checkbox" ${t.done?'checked':''} onchange="togT('${t.id}')"><span>${esc(t.text)}</span><button class="x" onclick="delT('${t.id}')">×</button></div>`;
+const quick = id => `<div class="row sp"><input id="q${id}" placeholder="➕ משימה חדשה לחנות" onkeydown="if(event.key==='Enter')addTask('${id}',this.value)"><button class="b cp" onclick="addTask('${id}',$('q${id}').value)">הוסף</button></div>`;
+
+function daySummary(m) {
+  const ids = S.plan[S.date] || [], dn = i => S.vis[S.date+':'+i], nm = i => (st(i)||{name:''}).name;
+  if (m === 'am') return 'בוקר טוב, הלוז שלי ל' + dlabel(S.date) + ':\n' + ids.map((i,k)=>(k+1)+'. '+nm(i)).join('\n');
+  const d = ids.filter(dn), r = ids.filter(i=>!dn(i));
+  return 'עדכון סוף יום – ' + dlabel(S.date) + '\nבוצעו ' + d.length + '/' + ids.length + ' ביקורים' +
+    (d.length ? '\n\n✅ בוצעו:\n'+d.map(i=>'• '+nm(i)).join('\n') : '') +
+    (r.length ? '\n\n⏳ לא בוצעו:\n'+r.map(i=>'• '+nm(i)).join('\n') : '');
+}
+
+// ===== SVG MAP OF ISRAEL + ZOOMED 4-REGION MAP =====
+const OUT = [[35.10,33.09],[35.33,33.08],[35.57,33.27],[35.84,33.28],[35.85,32.95],[35.78,32.78],[35.65,32.69],[35.57,32.55],[35.55,32.35],[35.52,32.05],[35.54,31.77],[35.47,31.45],[35.42,31.20],[35.38,31.0],[35.40,30.7],[35.28,30.30],[35.15,29.95],[35.00,29.57],[34.94,29.50],[34.89,29.49],[34.82,29.88],[34.64,30.40],[34.50,30.85],[34.27,31.22],[34.36,31.30],[34.48,31.58],[34.55,31.66],[34.63,31.80],[34.69,31.93],[34.74,32.02],[34.765,32.08],[34.79,32.17],[34.84,32.33],[34.88,32.47],[34.96,32.82],[35.07,32.92],[35.09,33.01]];
+const pj = (lo, la) => [((lo-34.2)*85).toFixed(1), ((33.35-la)*100).toFixed(1)];
+const RG = {
+  'Bat Yam':[[34.745,32.030],[34.765,32.030],[34.768,32.012],[34.760,32.000],[34.742,31.998],[34.738,32.010]],
+  'Holon':[[34.765,32.030],[34.790,32.035],[34.805,32.020],[34.810,32.000],[34.795,31.985],[34.770,31.988],[34.762,32.000],[34.768,32.012]],
+  'Tel Aviv':[[34.783,32.120],[34.805,32.115],[34.808,32.085],[34.800,32.060],[34.790,32.040],[34.765,32.034],[34.750,32.042],[34.752,32.062],[34.762,32.085],[34.772,32.105]],
+  'Petach Tikva':[[34.860,32.115],[34.920,32.120],[34.935,32.090],[34.920,32.055],[34.880,32.055],[34.855,32.075]]
+};
+const SEA = [[34.70,32.14],[34.80,32.14],[34.785,32.12],[34.775,32.10],[34.765,32.08],[34.750,32.045],[34.745,32.02],[34.738,32.0],[34.728,31.97],[34.70,31.97]];
+const GRAY = [[34.806,32.118],[34.858,32.118],[34.852,32.062],[34.822,32.046],[34.810,32.060],[34.808,32.088]];
+const rx = lo => (lo-34.70)/0.25*320;
+const ry = la => (32.14-la)/0.17*250;
+const pts = a => a.map(p => rx(p[0]).toFixed(1)+','+ry(p[1]).toFixed(1)).join(' ');
+
+function israelInset() {
+  const d = 'M'+OUT.map(p=>pj(p[0],p[1]).join(',')).join(' L')+' Z';
+  const c = pj(34.82, 32.05);
+  const r = pj(34.70, 32.14);
+  return `<svg x="8" y="8" width="46" height="122" viewBox="-6 -6 152 398">
+    <rect x="-6" y="-6" width="152" height="398" rx="14" fill="var(--card)" fill-opacity="0.92" stroke="var(--bd)" stroke-width="2"/>
+    <path d="${d}" fill="var(--in)" stroke="var(--ac)" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="${c[0]}" cy="${c[1]}" r="12" fill="var(--sos)" opacity="0.25"><animate attributeName="r" values="8;22;8" dur="2.4s" repeatCount="indefinite"/></circle>
+    <rect x="${r[0]}" y="${r[1]}" width="24" height="28" rx="3" fill="rgba(225,29,72,0.28)" stroke="var(--sos)" stroke-width="2.4" stroke-dasharray="4 3"/>
+  </svg>`;
+}
+
+function regionMapSvg(cs) {
+  let g = '';
+  cs.forEach(x => {
+    const P = RG[x.c];
+    const cx = P.reduce((a,p)=>a+rx(p[0]),0)/P.length;
+    const cy = P.reduce((a,p)=>a+ry(p[1]),0)/P.length;
+    const on = S.cf === x.c;
+    const dim = S.cf && !on;
+    g += `<g onclick="cityPick('${x.c}')" style="cursor:pointer">
+      <polygon points="${pts(P)}" fill="${CC[x.c]}" fill-opacity="${on?0.94:dim?0.24:0.68}" stroke="${on?'var(--tx)':'#fff'}" stroke-width="${on?3:1.7}" stroke-linejoin="round"/>
+      <text x="${cx.toFixed(1)}" y="${(cy-4).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff" stroke="rgba(0,0,0,0.45)" stroke-width="2.8" paint-order="stroke">${CH[x.c]}</text>
+      <circle cx="${cx.toFixed(1)}" cy="${(cy+13).toFixed(1)}" r="10" fill="#fff"/>
+      <text x="${cx.toFixed(1)}" y="${(cy+17).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${CC[x.c]}">${x.n}</text>
+      ${x.sos ? `<circle cx="${(cx+10).toFixed(1)}" cy="${(cy+5).toFixed(1)}" r="4.5" fill="var(--sos)" stroke="#fff" stroke-width="1.3"/>` : ''}
+    </g>`;
+  });
+  const gp = GRAY.reduce((a,p)=>[a[0]+rx(p[0]),a[1]+ry(p[1])],[0,0]).map(v=>v/GRAY.length);
+  return `<div class="map-wrap"><svg viewBox="0 0 320 250" style="width:100%;display:block" role="img" aria-label="מפת ישראל המחולקת ל-4 אזורים">
+    <defs><clipPath id="rc"><rect width="320" height="250" rx="12"/></clipPath></defs>
+    <g clip-path="url(#rc)">
+      <rect width="320" height="250" fill="var(--in)"/>
+      <polygon points="${pts(SEA)}" fill="rgba(1,186,239,0.16)"/>
+      <polygon points="${pts(GRAY)}" fill="var(--bd)" fill-opacity="0.55" stroke="var(--mu)" stroke-opacity="0.4" stroke-dasharray="4 3"/>
+      <text x="${gp[0].toFixed(1)}" y="${gp[1].toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--mu)">רמת גן · בני ברק</text>
+      <text x="26" y="236" font-size="10" font-weight="700" fill="var(--ac)" opacity="0.8">ים תיכון</text>
+      ${g}
+      ${israelInset()}
+    </g>
+  </svg></div>`;
+}
+
+function cityPick(c) {
+  S.cf = S.cf === c ? '' : c;
+  save(); render();
+  setTimeout(() => { const e = $('rp'); if (e && e.scrollIntoView) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+}
+
+const FP = {
+  all: () => 1,
+  sos: s => s.sos,
+  sosd: s => !s.sos && !s.ev,
+  tasks: s => openT(s.id).length > 0,
+  act: s => !s.ev && hasAct(s.id),
+  noact: s => !s.ev && !hasAct(s.id)
+};
+
+function filteredStores(ignoreType) {
+  const q = (S.q || '').toLowerCase();
+  return S.stores.filter(s => {
+    if (s.ev && S.cf) return false;
+    if (S.cf && s.city !== S.cf) return false;
+    if (!ignoreType && S.tf !== 'all' && storeType(s) !== S.tf) return false;
+    if (!(FP[S.f] || FP.all)(s)) return false;
+    if (q && !(s.name + ' ' + s.city + ' ' + s.loc + ' ' + (s.addr||'')).toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a,b) => b.sos - a.sos || openT(b.id).length - openT(a.id).length);
+}
+
+function addAllFiltered() {
+  const L = filteredStores(false).filter(s => !s.ev);
+  const p = S.plan[S.date] = S.plan[S.date] || [];
+  const nw = L.filter(s => !p.includes(s.id));
+  if (!nw.length) { toast('כל החנויות המסוננות כבר בלוז של היום'); return; }
+  if (nw.length > 10 && !confirm('להוסיף ' + nw.length + ' חנויות ללוז של ' + dlabel(S.date) + '?')) return;
+  nw.forEach(s => p.push(s.id));
+  save(); render();
+  toast('נוספו ' + nw.length + ' חנויות ללוז של ' + dlabel(S.date));
+}
+
+function grpLoc(l) { return /\(Sgula\)/.test(l) ? 'Sgula' : l.replace(/\s*\(.*\)$/, ''); }
+
+function storeCardHtml(s) {
+  const o = openT(s.id).length, r = (s.reps || []).length, tp = storeType(s);
+  const inP = (S.plan[S.date] || []).includes(s.id);
+  return `<div class="si" onclick="sel('${s.id}')">
+    <div class="av" style="background:${CC[s.city]||'#64748b'}">${esc(s.ev?'📌':s.name.replace(/^IR\s+/,'').slice(0,2).toUpperCase())}</div>
+    <div style="flex:1;min-width:0">
+      <b>${esc(s.name)}</b>
+      <div class="mu">${s.ev ? 'אירוע / כללי' : esc(HL[s.loc]||s.loc) + ' · ' + esc(CH[s.city]||s.city)}</div>
+      <div class="cr">
+        ${TYPE_LBL[tp] ? `<span class="chip tp">${TYPE_LBL[tp]}</span>` : ''}
+        ${s.ev ? '' : (s.sos ? '<span class="chip s">SOS</span>' : '<span class="chip k">SOS ✓</span>')}
+        ${!s.ev && hasAct(s.id) ? '<span class="chip k">⚡ אקטיבציה</span>' : ''}
+        ${o ? `<span class="chip w">${o} משימות</span>` : ''}
+        ${r ? `<span class="chip">👥 ${r}</span>` : ''}
+      </div>
+      ${s.ev ? '' : `<div class="row" style="margin-top:8px">
+        ${inP ? '<span class="chip k">✓ בלוז היום</span>' : `<button class="b cp" onclick="event.stopPropagation();addToday('${s.id}')">➕ ללוז</button>`}
+        <a class="b g cp" style="text-decoration:none" onclick="event.stopPropagation()" href="https://waze.com/ul?q=${encodeURIComponent(s.addr||s.city)}&navigate=yes" target="_blank" rel="noopener">🧭 Waze</a>
+      </div>`}
+    </div>
+    <span class="mu">›</span>
+  </div>`;
+}
+
+function renderStoreListBody(L) {
+  if (!L.length) return '<div class="card mu" style="text-align:center">לא נמצאו חנויות התואמות לסינון הנוכחי 🔍</div>';
+  if (S.vw === 'list') return L.map(storeCardHtml).join('');
+
+  const byCity = {};
+  const evList = [];
+  L.forEach(s => {
+    if (s.ev || !s.city) {
+      evList.push(s);
+    } else {
+      const c = s.city;
+      const area = grpLoc(s.loc || '') || 'אחר';
+      if (!byCity[c]) byCity[c] = {};
+      if (!byCity[c][area]) byCity[c][area] = [];
+      byCity[c][area].push(s);
+    }
+  });
+
+  const cityOrder = ['Bat Yam', 'Petach Tikva', 'Holon', 'Tel Aviv'];
+  const sortedCities = Object.keys(byCity).sort((a, b) => {
+    const ia = cityOrder.indexOf(a), ib = cityOrder.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return (CH[a]||a).localeCompare(CH[b]||b, 'he');
+  });
+
+  let html = sortedCities.map(c => {
+    const areas = byCity[c];
+    const allCityStores = Object.values(areas).flat();
+    const cityOpen = allCityStores.reduce((x, s) => x + openT(s.id).length, 0);
+    const citySos = allCityStores.filter(s => s.sos).length;
+    const areaEntries = Object.entries(areas).sort((a, b) => b[1].length - a[1].length || (HL[a[0]]||a[0]).localeCompare(HL[b[0]]||b[0], 'he'));
+
+    const areasHtml = areaEntries.map(([area, A]) => {
+      const open = A.reduce((x, s) => x + openT(s.id).length, 0);
+      const sos = A.filter(s => s.sos).length;
+      const label = HL[area] || area || 'כללי';
+      return `<details open style="margin:6px 0;border:1px solid var(--bd,rgba(148,163,184,0.22));border-radius:12px;overflow:hidden">
+        <summary style="padding:10px 12px;cursor:pointer;background:rgba(148,163,184,0.08)">
+          <div class="hd">
+            <b style="font-size:13.5px">📍 ${esc(label)} <span class="mu" style="font-weight:500">(${A.length})</span></b>
+            <div class="row" style="gap:4px">${sos?`<span class="chip s">SOS ${sos}</span>`:''}${open?`<span class="chip w">${open}</span>`:''}<span class="mu">▾</span></div>
+          </div>
+        </summary>
+        <div style="padding:0 8px 4px">${A.map(storeCardHtml).join('')}</div>
+      </details>`;
+    }).join('');
+
+    return `<details class="card" open style="padding:0;margin-bottom:10px">
+      <summary style="padding:13px 14px;cursor:pointer;border-bottom:1px solid rgba(148,163,184,0.16)">
+        <div class="hd">
+          <div>
+            <b style="font-size:15.5px"><span class="dot" style="background:${CC[c]||'#64748b'};margin-inline-end:6px"></span>${esc(CH[c]||c)}</b>
+            <div class="mu">${allCityStores.length} חנויות · ${areaEntries.length} ${areaEntries.length===1?'מתחם':'מתחמים'}</div>
+          </div>
+          <div class="row" style="gap:4px">${citySos?`<span class="chip s">SOS ${citySos}</span>`:''}${cityOpen?`<span class="chip w">${cityOpen}</span>`:''}<span class="mu">▾</span></div>
+        </div>
+      </summary>
+      <div style="padding:6px 10px 8px">${areasHtml}</div>
+    </details>`;
+  }).join('');
+
+  if (evList.length) {
+    html += `<details class="card" open style="padding:0;margin-bottom:10px">
+      <summary style="padding:13px 14px;cursor:pointer">
+        <div class="hd"><b>📌 מחסן ואירועים (${evList.length})</b><span class="mu">▾</span></div>
+      </summary>
+      <div style="padding:0 10px 4px">${evList.map(storeCardHtml).join('')}</div>
+    </details>`;
+  }
+
+  return html;
+}
+
+// ===== Device Status Helpers (Stock / Dismantle / Returned) =====
+function devStatus(d) {
+  if (d.done) return 'returned';
+  if (/לפרק/.test(d.task || '')) return 'dismantle';
+  return 'stock';
+}
+function markDismantled(id) {
+  const d = S.dev.find(x => x.id === id);
+  if (!d) return;
+  d.task = 'פורק';
+  d.done = 0;
+  d.dismantledAt = iso(new Date());
+  save(); render();
+  toast('✓ סומן שפורק — עבר למלאי להחזרה למחסן');
+}
+function markReturned(id) {
+  const d = S.dev.find(x => x.id === id);
+  if (!d) return;
+  d.done = 1;
+  d.returnedAt = iso(new Date());
+  save(); render();
+  toast('✓ המכשיר סומן שהוחזר למחסן');
+}
+function undoDevice(id, toStatus) {
+  const d = S.dev.find(x => x.id === id);
+  if (!d) return;
+  if (toStatus === 'dismantle') { d.done = 0; d.task = 'לפרק'; toast('הוחזר לרשימת הפירוקים'); }
+  else { d.done = 0; d.task = 'פורק'; toast('הוחזר למלאי להחזרה למחסן'); }
+  save(); render();
+}
+function returnAllStock() {
+  const stock = S.dev.filter(d => devStatus(d) === 'stock');
+  if (!stock.length) return;
+  if (!confirm('לסמן את כל ' + stock.length + ' המכשירים שבמלאי כהוחזרו למחסן?')) return;
+  const now = iso(new Date());
+  stock.forEach(d => { d.done = 1; d.returnedAt = now; });
+  save(); render();
+  toast('✓ כל המכשירים סומנו כהוחזרו למחסן');
+}
+function addDeviceManual() {
+  const name = ($('dn_name').value || '').trim();
+  const imei = ($('dn_imei').value || '').trim();
+  const task = $('dn_task').value || 'לפרק';
+  const note = ($('dn_note').value || '').trim();
+  if (!name) { toast('נא להזין שם מכשיר'); return; }
+  S.dev.unshift({ id: uid(), name, imei, task, note, done: 0 });
+  save(); render();
+  toast(task === 'לפרק' ? 'נוסף לרשימת המכשירים לפירוק' : 'נוסף למלאי להחזרה למחסן');
+}
+function warehouseReturnBoxHtml() {
+  const stock = S.dev.filter(d => devStatus(d) === 'stock');
+  if (!stock.length) {
+    return `<div class="note" style="border:1px solid rgba(16,185,129,0.28);background:rgba(16,185,129,0.08)"><b>📦 החזרה למחסן:</b> אין מכשירים פתוחים להחזרה כרגע ✓</div>`;
+  }
+  return `<div class="note" style="border:1.5px solid var(--wn);background:rgba(245,158,11,0.09)">
+    <div class="hd" style="margin-bottom:6px">
+      <b>📦 מכשירים להחזרה למחסן (${stock.length})</b>
+      ${stock.length > 1 ? `<button class="b ok cp" onclick="event.stopPropagation();returnAllStock()">✓ החזר הכל</button>` : ''}
+    </div>
+    ${stock.map(d => `<div class="t" style="padding:7px 0">
+      <span><b>${esc(d.name)}</b><div class="mu">${esc(d.imei||'ללא IMEI')}${d.note ? ' · ' + esc(d.note) : ''}</div></span>
+      <button class="b ok cp" onclick="event.stopPropagation();markReturned('${d.id}')">✓ הוחזר</button>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ===== TAB 1: TODAY =====
+function vToday() {
+  const ids = S.plan[S.date] || [], nxt = ids.find(i => !S.vis[S.date+':'+i]);
+  const ac = actCount(), ap = Math.min(100, Math.round(ac / S.g.at * 100));
+  const ic = igCount(), ip = Math.min(100, Math.round(ic / S.ig.goal * 100));
+  const dayAct = S.al.filter(x => x.date === S.date).reduce((a,x)=>a+(+x.n||0),0);
+  const dayIg = S.il.filter(x => x.date === S.date).reduce((a,x)=>a+(+x.n||0),0);
+
+  let h = `<div class="dt"><button class="b g cp" onclick="go(-1)">›</button><b>${dlabel(S.date)}${S.ds[S.date]&&S.ds[S.date].score?' · ⭐'+S.ds[S.date].score:''}</b><button class="b g cp" onclick="go(1)">‹</button></div><div style="height:10px"></div>`;
+  h += `<div class="big">
+    <div class="card" style="margin:0;cursor:pointer" onclick="tab('goals')"><div class="hd"><b>⚡ אקטיביטי</b><span class="chip k">${ap}%</span></div><div style="font-size:21px;font-weight:800;margin-top:3px;color:var(--ac)">${ac}/${S.g.at} <span class="mu" style="font-size:12px">(היום +${dayAct})</span></div><div class="gb" style="margin-top:6px"><i style="width:${ap}%;background:var(--ok)"></i></div></div>
+    <div class="card" style="margin:0;cursor:pointer" onclick="tab('goals')"><div class="hd"><b>📸 אינסטגרם</b><span class="chip ig">${ip}%</span></div><div style="font-size:21px;font-weight:800;margin-top:3px;color:var(--ig)">${ic}/${S.ig.goal} <span class="mu" style="font-size:12px">(היום +${dayIg})</span></div><div class="gb" style="margin-top:6px"><i style="width:${ip}%;background:var(--ig)"></i></div></div>
+  </div><div style="height:10px"></div>`;
+
+  if (!ids.length) h += `<div class="card mu" style="text-align:center">אין ביקורים מתוכננים ליום זה.</div>`;
+  ids.forEach((id, i) => {
+    const s = st(id); if (!s) return;
+    const done = S.vis[S.date+':'+id], all = S.tasks.filter(t => t.sid === id), ck = S.ck[S.date+':'+id] || {};
+    h += `<div class="card ${done?'done':''} ${s.sos?'sosc':''} ${id===nxt?'nx':''}">
+      <div class="hd" onclick="sel('${id}')" style="cursor:pointer">
+        <div class="row"><div class="nm ${done?'dn':''}">${done?'✓':i+1}</div><div><b>${esc(s.name)}</b><div class="mu">${esc(CH[s.city]||s.city)} ${esc(HL[s.loc]||s.loc)}</div></div></div>
+        <div>${id===nxt?'<span class="chip a">הבא</span> ':''}${s.ev?'':`<button class="b cp ${s.sos?'red':'ok'}" onclick="event.stopPropagation();toggleSos('${id}')">${s.sos?'SOS נותר':'SOS ✓'}</button>`}</div>
+      </div>
+      ${id === 's50' ? warehouseReturnBoxHtml() : ''}${all.map(taskRow).join('')}${quick(id)}
+      ${s.ev ? '' : `<div class="act"><span style="flex:1">⚡ אקטיבציה</span><input id="anv${id}" type="number" placeholder="כמות" style="max-width:64px;padding:6px"><input id="amv${id}" placeholder="שמות" style="flex:1;padding:6px"><button class="b ok cp" onclick="actAdd('${id}','v')">+</button></div>
+      <div class="act" style="background:rgba(219,39,119,0.06);border-color:rgba(219,39,119,0.18)"><span style="flex:1">📸 אינסטגרם</span><input id="inv${id}" type="number" placeholder="כמות" style="max-width:64px;padding:6px"><input id="imv${id}" placeholder="שמות" style="flex:1;padding:6px"><button class="b ig cp" onclick="igAdd('${id}','v')">+</button></div>
+      <div class="row sp"><button class="b cp ${ck.r?'ok':'g'}" style="flex:1" onclick="ckTog('${id}','r')">${ck.r?'✓ ':''}צ'קליסט שגרתי</button><button class="b cp ${ck.s?'ok':'g'}" style="flex:1" onclick="ckTog('${id}','s')">${ck.s?'✓ ':''}צ'קליסט SOS</button></div>${navBtns(s)}`}
+      <div class="row sp"><button class="b ${done?'g':'ok'}" style="flex:1" onclick="visitDone('${id}')">${done?'↩ בטל':'✓ סיימתי ביקור'}</button><button class="b g" onclick="sel('${id}')">פרטים</button><button class="b g" onclick="rmVisit('${id}')">✕</button></div>
+    </div>`;
+  });
+
+  if (ids.length) {
+    const allDone = ids.every(i => S.vis[S.date+':'+i]);
+    const sc = (S.ds[S.date] && S.ds[S.date].score) || 0;
+    if (allDone || sc) {
+      h += `<div class="card"><b>⭐ דירוג סוף יום (1–5)</b><div class="sc">${[1,2,3,4,5].map(n=>`<button class="${sc===n?'on':''}" onclick="setDay(${n})">${n}</button>`).join('')}</div></div>`;
+    }
+    const m = S.mm || 'am', tx = daySummary(m);
+    h += `<div class="card"><div class="hd"><b>📤 לוז לוואטסאפ</b><span class="row"><button class="b cp ${m==='am'?'':'g'}" onclick="S.mm='am';save();render()">בוקר</button><button class="b cp ${m==='pm'?'':'g'}" onclick="S.mm='pm';save();render()">סוף יום</button></span></div><textarea id="msg" rows="5" class="sp" readonly>${esc(tx)}</textarea><div class="row sp"><button class="b" style="flex:1" onclick="copyEl('msg')">העתק</button><a class="b ok" style="flex:1;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">שלח בוואטסאפ</a></div></div>`;
+  }
+  h += `<div class="card"><div class="lbl" style="margin-top:0">➕ הוספת ביקור ליום זה</div><input list="dl" placeholder="חפש חנות להוספה..." onchange="addVisit(this.value);this.value=''"><datalist id="dl">${S.stores.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></div>`;
+  return h;
+}
+
+// ===== TAB 2: STORES (Interactive Map + Store-Type Filter + Status Filter) =====
+function vStores() {
+  const realStores = S.stores.filter(s => !s.ev);
+  const sosAll = realStores.filter(s => s.sos).length;
+  const openAll = S.tasks.filter(t => !t.done).length;
+
+  const cs = Object.keys(CH).map(c => {
+    const pool = realStores.filter(s => s.city === c && (S.tf === 'all' || storeType(s) === S.tf));
+    return { c, n: pool.length, sos: pool.filter(s => s.sos).length };
+  });
+
+  const typePool = realStores.filter(s => !S.cf || s.city === S.cf);
+  const typeChips = TYPES.map(([k, lbl, col]) => {
+    const cnt = k === 'all' ? typePool.length : typePool.filter(s => storeType(s) === k).length;
+    const on = S.tf === k;
+    return `<button class="b cp pill ${on?'':'g'}" style="${on?'background:'+col+';color:#fff':''}" onclick="S.tf='${k}';save();render()">${lbl} · ${cnt}</button>`;
+  }).join('');
+
+  const L = filteredStores(false);
+  const p = S.plan[S.date] || [];
+  const nwCount = L.filter(s => !s.ev && !p.includes(s.id)).length;
+
+  let regionCard = '';
+  if (S.cf) {
+    const regAll = realStores.filter(s => s.city === S.cf);
+    const regSos = regAll.filter(s => s.sos).length;
+    const regTasks = regAll.reduce((a,s)=>a+openT(s.id).length,0);
+    regionCard = `<div class="card" id="rp" style="border:2px solid ${CC[S.cf]}">
+      <div class="hd"><b style="font-size:17px"><span class="dot" style="background:${CC[S.cf]};margin-inline-end:6px"></span>אזור ${CH[S.cf]}</b><button class="b g cp" onclick="cityPick('')">✕ כל האזורים</button></div>
+      <div class="cr sp"><span class="chip">${regAll.length} חנויות באזור</span>${regSos?`<span class="chip s">${regSos} SOS נותרו</span>`:'<span class="chip k">SOS הושלם</span>'}${regTasks?`<span class="chip w">${regTasks} משימות פתוחות</span>`:''}</div>
+      <div class="dt sp" style="box-shadow:none;padding:4px"><button class="b g cp" onclick="go(-1)">›</button><b>${dlabel(S.date)}</b><button class="b g cp" onclick="go(1)">‹</button></div>
+      <button class="b tl sp" style="width:100%" onclick="addAllFiltered()">➕ הוסף את כל החנויות המסוננות ללוז של היום (${nwCount})</button>
+    </div>`;
+  }
+
+  return `<div class="stg">
+    <div class="stl"><b style="color:var(--ac)">${realStores.length}</b><span>סה"כ חנויות</span></div>
+    <div class="stl"><b style="color:var(--wn)">${openAll}</b><span>משימות פתוחות</span></div>
+    <div class="stl"><b style="color:var(--sos)">${sosAll}</b><span>SOS נותרו</span></div>
+  </div>
+
+  <div class="card mapc">
+    <div class="hd" style="margin-bottom:8px"><b>🗺️ מפת ישראל — 4 האזורים שלי</b><span class="mu">לחץ על אזור לסינון</span></div>
+    ${regionMapSvg(cs)}
+    <div class="fl sp" style="margin-bottom:0">
+      <button class="b cp pill ${!S.cf?'':'g'}" onclick="cityPick('')">כל האזורים</button>
+      ${cs.map(x=>`<button class="b cp pill ${S.cf===x.c?'':'g'}" style="${S.cf===x.c?'background:'+CC[x.c]+';color:#fff':''}" onclick="cityPick('${x.c}')"><span class="dot" style="background:${S.cf===x.c?'#fff':CC[x.c]}"></span>${CH[x.c]} · ${x.n}</button>`).join('')}
+    </div>
+  </div>
+
+  ${regionCard}
+
+  <div class="lbl" style="margin-top:6px">פילטר לפי סוג חנות</div>
+  <div class="fl">${typeChips}</div>
+
+  <input class="sp" style="margin-top:2px" placeholder="🔍 חיפוש חנות, קניון או כתובת..." value="${esc(S.q)}" oninput="S.q=this.value;renderStoresOnly()">
+
+  <div class="seg">
+    <button class="${S.vw==='grp'?'on':''}" onclick="S.vw='grp';save();render()">🏙️ לפי עיר ומתחם</button>
+    <button class="${S.vw==='list'?'on':''}" onclick="S.vw='list';save();render()">📋 רשימה (${L.length})</button>
+  </div>
+
+  <div class="fl sp">
+    ${[['all','הכל'],['sos','SOS נותרו'],['sosd','SOS בוצע'],['tasks','עם משימות'],['act','בוצעה אקטיבציה'],['noact','ללא אקטיבציה']].map(([k,l])=>`<button class="b cp ${S.f===k?'':'g'}" onclick="S.f='${k}';save();render()">${l}</button>`).join('')}
+  </div>
+
+  <div id="sl">${renderStoreListBody(L)}</div>`;
+}
+function renderStoresOnly() { $('sl').innerHTML = renderStoreListBody(filteredStores(false)); }
+
+// ===== Store Detail Drawer =====
+function vDr(s) {
+  const tk = S.tasks.filter(x => x.sid === s.id);
+  const reps = s.reps || [];
+  const tp = storeType(s);
+  const vd = Object.keys(S.vis).filter(k => S.vis[k] && k.split(':')[1] === s.id).map(k => k.split(':')[0]).sort().reverse();
+  return `<div class="bk" onclick="closeDr()"></div><div class="dr">
+    <div style="background:linear-gradient(135deg,var(--ac),var(--tl));color:#fff;border-radius:16px;padding:16px">
+      <button class="b cp" style="background:rgba(255,255,255,0.2);color:#fff" onclick="closeDr()">✕ סגור</button>
+      <div style="font-size:20px;font-weight:800;margin-top:10px">${esc(s.name)}</div>
+      <div style="opacity:0.92;font-size:13px">${esc(s.addr || HL[s.loc] || CH[s.city] || '')}</div>
+      <div class="cr sp">
+        ${TYPE_LBL[tp] ? `<span class="chip" style="background:rgba(255,255,255,0.22);color:#fff">${TYPE_LBL[tp]}</span>` : ''}
+        ${s.ev ? '' : `<button class="b cp ${s.sos?'red':'ok'}" onclick="toggleSos('${s.id}')">${s.sos?'SOS נותר (סמן כהושלם)':'✓ SOS הושלם'}</button>`}
+      </div>
+    </div>
+    ${navBtns(s)}
+    ${s.ev ? '' : `<button class="b g sp" style="width:100%" onclick="addToday('${s.id}')">➕ הוסף לביקורי היום (${dlabel(S.date)})</button>
+    <div class="act"><span style="flex:1">⚡ רישום אקטיבציה</span><input id="and${s.id}" type="number" placeholder="כמות" style="max-width:64px;padding:6px"><input id="amd${s.id}" placeholder="שמות" style="flex:1;padding:6px"><button class="b ok cp" onclick="actAdd('${s.id}','d')">+</button></div>
+    <div class="act" style="background:rgba(219,39,119,0.06);border-color:rgba(219,39,119,0.18)"><span style="flex:1">📸 רישום אינסטגרם</span><input id="ind${s.id}" type="number" placeholder="כמות" style="max-width:64px;padding:6px"><input id="imd${s.id}" placeholder="שמות" style="flex:1;padding:6px"><button class="b ig cp" onclick="igAdd('${s.id}','d')">+</button></div>`}
+    ${s.id === 's50' ? `<div class="sec">מכשירים להחזרה למחסן</div>${warehouseReturnBoxHtml()}` : ''}
+    <div class="sec">משימות (${tk.filter(x=>!x.done).length} פתוחות)</div>
+    <div class="card">${tk.map(taskRow).join('') || '<div class="mu">אין משימות</div>'}${quick(s.id)}</div>
+    ${s.ev ? '' : `<div class="sec">נציגים בחנות (${reps.length})</div><div class="card">${reps.map(r=>`<div class="t"><span><b>${esc(r.name)}</b> <span class="mu">${esc(r.role||'')}</span><div class="mu">${esc(r.phone||'')}</div></span>${r.phone?`<a class="b ok cp" style="text-decoration:none" href="tel:${esc(r.phone)}">📞 חייג</a>`:''}</div>`).join('')||'<div class="mu">אין נציגים</div>'}</div>`}
+    <div class="sec">הערות</div>
+    <div class="card"><textarea id="nt" rows="2" placeholder="הוסף הערה..."></textarea><button class="b sp" onclick="const v=$('nt').value.trim();if(v){s.nl=s.nl||[];s.nl.unshift({id:uid(),text:v,date:iso(new Date())});save();render()}">שמור הערה</button>${(s.nl||[]).map(n=>`<div class="note"><div class="mu">${fdate(n.date)}</div>${esc(n.text)}</div>`).join('')}</div>
+    ${vd.length ? `<div class="sec">היסטוריית ביקורים</div><div class="card">${vd.slice(0,8).map(d=>`<div class="t"><span>${dlabel(d)}</span><span class="chip k">✓</span></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+// ===== TAB 3: TASKS =====
+const TCATS = [['m','מאסטרים',/מאסטר/],['d','פירוקים',/פירוק|לפרק/],['k','הקמות',/הקמ/],['i','התקנות G1',/התקנ|G1/],['r','ריג׳קטים וביקורת',/ריג[׳']?קט|ביקורת/],['o','אחר',/./]];
+const catOf = t => (TCATS.find(c => c[2].test(t.text)) || TCATS[5])[0];
+function vTasks() {
+  const open = S.tasks.filter(x => !x.done), cnt = {};
+  open.forEach(x => { const c = catOf(x); cnt[c] = (cnt[c]||0)+1; });
+  return `<div class="card"><div class="hd"><b>משימות פתוחות</b><span class="chip w">${open.length}</span></div><select id="tps" class="sp">${S.stores.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><div class="row sp"><input id="tpt" placeholder="משימה חדשה"><button class="b" onclick="addTask($('tps').value,$('tpt').value)">הוסף</button></div></div>` +
+  `<div class="fl"><button class="b cp ${tcat==='all'?'':'g'}" onclick="tcat='all';render()">הכל · ${open.length}</button>${TCATS.filter(c=>cnt[c[0]]).map(c=>`<button class="b cp ${tcat===c[0]?'':'g'}" onclick="tcat='${c[0]}';render()">${c[1]} · ${cnt[c[0]]}</button>`).join('')}</div>` +
+  TCATS.filter(c=>cnt[c[0]]&&(tcat==='all'||tcat===c[0])).map(c=>{
+    const L = open.filter(x=>catOf(x)===c[0]);
+    return `<div class="sec">${c[1]} (${L.length})</div><div class="card">${L.map(t=>`<div class="t"><input type="checkbox" onchange="togT('${t.id}')"><span><b>${esc((st(t.sid)||{name:'כללי'}).name)}</b><div class="mu">${esc(t.text)}</div></span><button class="x" onclick="delT('${t.id}')">×</button></div>`).join('')}</div>`;
+  }).join('');
+}
+
+// ===== TAB: DEVICES (Stock / Dismantle / Returned) =====
+function vDevices() {
+  const stock = S.dev.filter(d => devStatus(d) === 'stock');
+  const dismantle = S.dev.filter(d => devStatus(d) === 'dismantle');
+  const returned = S.dev.filter(d => devStatus(d) === 'returned');
+  const hasWarehouseToday = (S.plan[S.date] || []).includes('s50');
+
+  return `<div class="stg">
+    <div class="stl"><b style="color:var(--wn)">${stock.length}</b><span>במלאי להחזרה</span></div>
+    <div class="stl"><b style="color:var(--sos)">${dismantle.length}</b><span>לפירוק בסניפים</span></div>
+    <div class="stl"><b style="color:var(--ok)">${returned.length}</b><span>הוחזרו למחסן</span></div>
+  </div>
+
+  ${hasWarehouseToday && stock.length ? `<div class="card" style="border:2px solid var(--wn);background:rgba(245,158,11,0.08)">
+    <div class="hd"><b>🏭 יש היום לוז מחסן (YAKOM STORAGE)</b><span class="chip w">${stock.length} להחזרה</span></div>
+    <div class="mu sp">כל המכשירים שברשימת המלאי שלך מופיעים גם בכרטיסיית המחסן בלשונית "היום".</div>
+    <button class="b ok sp" style="width:100%" onclick="returnAllStock()">✓ סמן את כל ${stock.length} המכשירים כהוחזרו</button>
+  </div>` : ''}
+
+  <div class="sec">📦 במלאי שלי — להחזרה למחסן (${stock.length})</div>
+  ${stock.length ? stock.map(d => `<div class="card" style="border-inline-start:4px solid var(--wn)">
+    <div class="hd">
+      <div style="min-width:0">
+        <b>${esc(d.name)}</b>
+        <div class="mu">${esc(d.imei || 'ללא IMEI')}${d.note ? ' · ' + esc(d.note) : ''}</div>
+      </div>
+      <span class="chip w">${esc(d.task === 'פורק' ? 'פורק · במלאי' : 'במלאי')}</span>
+    </div>
+    <div class="row sp">
+      <button class="b ok cp" style="flex:1" onclick="markReturned('${d.id}')">✓ הוחזר למחסן</button>
+      <button class="b g cp" onclick="undoDevice('${d.id}','dismantle')">↩ לפירוק</button>
+    </div>
+  </div>`).join('') : `<div class="card mu" style="text-align:center">אין כרגע מכשירים במלאי להחזרה ✓</div>`}
+
+  <div class="sec">🔧 מכשירים לפירוק בסניפים (${dismantle.length})</div>
+  ${dismantle.length ? dismantle.map(d => `<div class="card sosc">
+    <div class="hd">
+      <div style="min-width:0">
+        <b>${esc(d.name)}</b>
+        <div class="mu">${esc(d.imei || 'ללא IMEI')}${d.note ? ' · ' + esc(d.note) : ''}</div>
+      </div>
+      <span class="chip s">לפירוק</span>
+    </div>
+    <button class="b tl sp" style="width:100%" onclick="markDismantled('${d.id}')">✓ פורק — העבר למלאי להחזרה</button>
+  </div>`).join('') : `<div class="card mu" style="text-align:center">כל המכשירים פורקו ✓</div>`}
+
+  <details class="card sp">
+    <summary style="cursor:pointer;font-weight:700"><div class="hd"><span>➕ הוספת מכשיר ידנית</span><span class="mu">▾</span></div></summary>
+    <div class="sp">
+      <input id="dn_name" placeholder="שם המכשיר (למשל RDU S25 Ultra)">
+      <div class="row sp">
+        <input id="dn_imei" placeholder="IMEI / סריאלי" style="flex:1">
+        <select id="dn_task" style="flex:1">
+          <option value="לפרק">לפירוק בסניף</option>
+          <option value="פורק">פורק / במלאי להחזרה</option>
+        </select>
+      </div>
+      <input id="dn_note" class="sp" placeholder="סניף או הערה (לא חובה)">
+      <button class="b sp" style="width:100%" onclick="addDeviceManual()">הוסף מכשיר</button>
+    </div>
+  </details>
+
+  ${returned.length ? `<details class="card sp">
+    <summary style="cursor:pointer;font-weight:700"><div class="hd"><span>✅ הוחזרו למחסן (${returned.length})</span><span class="mu">▾</span></div></summary>
+    <div class="sp">${returned.map(d => `<div class="t">
+      <span><b>${esc(d.name)}</b><div class="mu">${esc(d.imei || '')}${d.returnedAt ? ' · הוחזר ' + fdate(d.returnedAt) : ''}</div></span>
+      <button class="b g cp" onclick="undoDevice('${d.id}','stock')">↩ למלאי</button>
+    </div>`).join('')}</div>
+  </details>` : ''}`;
+}
+
+// ===== TAB 4: GOALS =====
+function vGoals() {
+  const dec = actDec(), ac = actCount(), ap = Math.min(100, Math.round(ac / S.g.at * 100));
+  const nov = S.al.filter(x => x.date <= S.g.from), novSum = nov.reduce((a,x)=>a+(+x.n||0),0);
+  const ic = igCount(), ip = Math.min(100, Math.round(ic / S.ig.goal * 100));
+  const igStores = new Set(S.il.map(x => x.sid)).size;
+  const miss = S.stores.filter(s => !s.ev && !hasAct(s.id));
+
+  if (gv === 'act') {
+    return `<button class="b g sp" onclick="gv=null;render()">‹ חזרה ליעדים</button>
+    <div class="card sp"><div class="hd"><b>⚡ אקטיביטי ${esc(S.g.m||'דצמבר')}</b><span class="chip k">${ac}/${S.g.at} (${ap}%)</span></div><div class="mu sp">נותרו ${Math.max(0, S.g.at-ac)} נציגים · ${dec.length} רשומות</div><div class="gb sp"><i style="width:${ap}%;background:var(--ok)"></i></div><button class="b ok sp" style="width:100%" onclick="ask='act';renderAsk()">+ הוסף אקטיבציה</button></div>
+    <div class="sec">רשומות ${esc(S.g.m||'דצמבר')} (${dec.length})</div><div class="card">${dec.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="t"><span><b>${esc(x.names||x.n+' נציגים')}</b><div class="mu">${esc(x.store||(st(x.sid)||{name:''}).name)} · ${fdate(x.date)}</div></span><span class="chip k">${x.n}</span><button class="x" onclick="alDel('${x.id}')">×</button></div>`).join('')}</div>
+    <details class="card"><summary style="cursor:pointer;font-weight:700">היסטוריית נובמבר (${nov.length} רשומות · ${novSum} נציגים)</summary><div class="sp">${nov.map(x=>`<div class="t"><span><b>${esc(x.names||x.n+' נציגים')}</b><div class="mu">${esc(x.store)} · ${fdate(x.date)}</div></span><span class="chip">${x.n}</span></div>`).join('')}</div></details>`;
+  }
+  if (gv === 'ig') {
+    const byDay = {}, byStore = {};
+    S.il.forEach(x => { byDay[x.date]=(byDay[x.date]||0)+(+x.n||0); byStore[x.sid]=(byStore[x.sid]||0)+(+x.n||0); });
+    return `<button class="b g sp" onclick="gv=null;render()">‹ חזרה ליעדים</button>
+    <div class="card sp"><div class="hd"><b>📸 אינסטגרם</b><span class="chip ig">${ic}/${S.ig.goal} (${ip}%)</span></div><div class="mu sp">נותרו ${Math.max(0, S.ig.goal-ic)} עוקבים · ${igStores} חנויות · ${S.il.length} רשומות</div><div class="gb sp"><i style="width:${ip}%;background:var(--ig)"></i></div></div>
+    <div class="sec">פילוח לפי יום</div><div class="card">${Object.keys(byDay).sort().reverse().map(d=>`<div class="t"><span>${dlabel(d)}</span><span class="chip ig">+${byDay[d]}</span></div>`).join('')}</div>
+    <div class="sec">פילוח לפי חנות (${igStores})</div><div class="card">${Object.keys(byStore).sort((a,b)=>byStore[b]-byStore[a]).map(id=>`<div class="t"><span>${esc((st(id)||{name:id}).name)}</span><span class="chip k">${byStore[id]}</span></div>`).join('')}</div>`;
+  }
+  if (gv === 'miss') {
+    return `<button class="b g sp" onclick="gv=null;render()">‹ חזרה ליעדים</button><div class="sec">חנויות ללא אקטיבציה בדצמבר (${miss.length})</div><div class="card">${miss.map(s=>`<div class="t" onclick="sel('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name)}</b><div class="mu">${esc(CH[s.city]||s.city)}</div></span><span class="mu">פתח ›</span></div>`).join('')}</div>`;
+  }
+
+  return `<div class="gg">
+    <button class="gt" onclick="gv='act';render()"><span class="mu">אקטיביטי ${esc(S.g.m||'דצמבר')}</span><b>${ac}/${S.g.at}</b><span class="mu">${ap}% · נותרו ${Math.max(0,S.g.at-ac)}</span><i class="gb"><i style="width:${ap}%;background:var(--ok)"></i></i></button>
+    <button class="gt" onclick="gv='ig';render()"><span class="mu">אינסטגרם</span><b>${ic}/${S.ig.goal}</b><span class="mu">${ip}% · ${igStores} חנויות</span><i class="gb"><i style="width:${ip}%;background:var(--ig)"></i></i></button>
+    <button class="gt" onclick="gv='miss';render()"><span class="mu">חסרה אקטיבציה</span><b>${miss.length}</b><span class="mu">חנויות לטיפול בדצמבר</span></button>
+    <button class="gt" onclick="gv='act';render()"><span class="mu">היסטוריית נובמבר</span><b>${novSum}</b><span class="mu">${nov.length} רשומות סגורות</span></button>
+  </div>`;
+}
+
+// ===== TAB 5: MORE =====
+function vMore() {
+  const dv = S.dev.filter(d => !d.done).length;
+  const ds = Object.entries(S.ds).filter(([,v])=>v.score).sort((a,b)=>b[0].localeCompare(a[0]));
+  return `<div class="card">
+    <div class="hd"><b>🔄 סנכרון חי — Google Sheets</b><span class="chip ${syncStatus.ok===true?'k':syncStatus.ok===false?'s':'a'}">${syncStatus.ok===true?'מחובר':syncStatus.ok===false?'לא מקוון':'ממתין'}</span></div>
+    <div class="mu sp">${esc(syncStatus.text)}${syncStatus.ts?' · עודכן ב-'+esc(syncStatus.ts):''}</div>
+    <button class="b tl sp" style="width:100%" onclick="syncFromSheet(true)">רענן נתונים מ-FieldForce_Live_Data</button>
+  </div>
+  <div class="card" style="cursor:pointer" onclick="tab('devices')">
+    <div class="hd"><b>📱 ניהול מכשירי RDU</b><span class="chip w">${S.dev.filter(d=>devStatus(d)==='stock').length} במלאי · ${S.dev.filter(d=>devStatus(d)==='dismantle').length} לפירוק</span></div>
+    <div class="mu sp">לחץ לפתיחת לשונית מכשירים המלאה ›</div>
+  </div>
+  ${ds.length ? `<div class="sec">היסטוריית ציוני ימים</div><div class="card">${ds.map(([k,v])=>`<div class="t"><span>${dlabel(k)}</span><span class="chip a">⭐ ${v.score}</span></div>`).join('')}</div>` : ''}
+  <div class="card"><b>גיבוי ושחזור (JSON)</b><textarea id="bk" rows="3" class="sp" readonly>${esc(JSON.stringify(S))}</textarea><button class="b sp" onclick="copyEl('bk')">העתק גיבוי</button><textarea id="rs" rows="2" class="sp" placeholder="הדבק גיבוי לשחזור"></textarea><button class="b g sp" onclick="try{const o=JSON.parse($('rs').value);if(o.stores){S=o;save();render();toast('שוחזר ✓')}}catch(e){toast('גיבוי לא תקין')}">שחזר מגיבוי</button></div>
+  <div class="card"><button class="b red" style="width:100%" onclick="if(confirm('לאפס לנתוני ברירת המחדל?')){localStorage.removeItem(KEY);location.reload()}">איפוס נתונים</button></div>`;
+}
+
+// ===== Global Search & Quick Actions =====
+function openSrch() { so = true; renderSr(); setTimeout(()=>{const e=$('sq');if(e)e.focus()},40); }
+function closeSr() { so = false; sq = ''; renderSr(); }
+function renderSr() {
+  if (!so) { $('sr').innerHTML = ''; return; }
+  const q = sq.trim().toLowerCase();
+  const hits = S.stores.filter(s => (s.name+s.city+s.loc).toLowerCase().includes(q)).slice(0, 12);
+  $('sr').innerHTML = `<div class="ov" onclick="if(event.target===this)closeSr()"><div class="sh"><div class="row"><input id="sq" value="${esc(sq)}" placeholder="חיפוש חנות, עיר או נציג..." oninput="sq=this.value;renderSr()"><button class="b g cp" onclick="closeSr()">✕</button></div>${hits.map(s=>`<div class="t" onclick="closeSr();sel('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name)}</b><div class="mu">${esc(CH[s.city]||s.city)}</div></span><span class="mu">פתח ›</span></div>`).join('')}</div></div>`;
+}
+
+function qkOpen() { qk = true; renderAsk(); }
+function renderAsk() {
+  if (qk) {
+    $('ov').innerHTML = `<div class="ov" onclick="if(event.target===this){qk=false;renderAsk()}"><div class="sh"><b>פעולות מהירות</b><div class="row sp"><input id="qt" placeholder="משימה כללית חדשה"><button class="b" onclick="const v=$('qt').value;if(v.trim()){addTask('gen',v);qk=false;renderAsk();toast('נוספה משימה')}">הוסף</button></div><div class="qg"><button onclick="qk=false;renderAsk();openSrch()">חיפוש מהיר</button><button onclick="qk=false;ask='act';renderAsk()">אקטיבציה ידנית</button><button onclick="qk=false;renderAsk();tab('stores')">מפת החנויות</button><button onclick="qk=false;renderAsk();tab('goals')">יעדי דצמבר</button></div></div></div>`;
+  } else if (ask === 'act') {
+    $('ov').innerHTML = `<div class="ov"><div class="sh"><b>הוספת אקטיבציה</b><select id="asid" class="sp">${S.stores.filter(x=>!x.ev).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><div class="row sp"><input id="anm" type="number" placeholder="כמות" style="max-width:85px"><input id="anms" placeholder="שמות נציגים"></div><div class="row sp"><button class="b ok" style="flex:1" onclick="const sid=$('asid').value;const n=+$('anm').value||1;const nm=$('anms').value.trim();S.al.push({id:uid(),sid,date:S.date,n,names:nm,store:(st(sid)||{}).name});ask=null;save();render();toast('⚡ נשמר')">שמור</button><button class="b g" onclick="ask=null;renderAsk()">ביטול</button></div></div></div>`;
+  } else { $('ov').innerHTML = ''; }
+}
+
+const IC = {
+  today:`<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
+  stores:`<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16"/>`,
+  tasks:`<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>`,
+  devices:`<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>`,
+  goals:`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>`,
+  more:`<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>`
+};
+
+function render() {
+  const ids = S.plan[S.date] || [], dn = ids.filter(i => S.vis[S.date+':'+i]).length;
+  const TT = {today:'היום', stores:'חנויות', tasks:'משימות', devices:'מכשירים', goals:'יעדים', more:'עוד'};
+  $('hg').textContent = TT[S.tab] || '';
+  $('hs').textContent = S.tab !== 'today' ? '' : (ids.length ? `${dn} מתוך ${ids.length} ביקורים בוצעו` : 'אין ביקורים ביום זה');
+  $('hero').className = 'hero' + (S.tab === 'today' ? '' : ' np');
+  $('pb').style.width = (ids.length ? dn/ids.length*100 : 0) + '%';
+  $('nav').innerHTML = [['today','היום'],['stores','חנויות'],['tasks','משימות'],['devices','מכשירים'],['goals','יעדים'],['more','עוד']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="tab('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('');
+  $('app').innerHTML = S.tab==='today' ? vToday() : S.tab==='stores' ? vStores() : S.tab==='tasks' ? vTasks() : S.tab==='devices' ? vDevices() : S.tab==='goals' ? vGoals() : vMore();
+  $('dr').innerHTML = S.sel && st(S.sel) ? vDr(st(S.sel)) : '';
+  renderAsk();
+}
+render();
+syncFromSheet(false);
+</script>
+</body>
+</html>
