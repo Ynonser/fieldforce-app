@@ -265,6 +265,7 @@ S.sd42=1;
 S.sd43=1;
 if(S.q==null)S.q='';if(!S.f)S.f='all';if(!S.tab)S.tab='today';if(!S.date)S.date=new Date().toISOString().slice(0,10);
 S.sd44=1;
+if(!S.gp1){const G={s29:'32.1019822,34.8955508',s20:'32.0926597,34.8656259',s30:'32.1020076,34.8956349',s21:'32.0925384,34.8657143',s32:'32.1011474,34.8956953',s28:'32.1019822,34.8955508'};S.stores.forEach(s=>{if(G[s.id])s.gps=G[s.id]});S.gp1=1}
 S.ig=S.ig||{goal:100,start:'2026-11-24',end:'2026-12-24'};S.il=S.il||[];
 S.sd20=1;
 save();
@@ -452,7 +453,7 @@ function vGoalBar(){const T=S.stores.filter(s=>!s.ev),sp=T.length?Math.round(T.f
   return `<div class="card" onclick="tab('goals')" style="padding:12px"><div class="hd"><b>🎯 יעדי ${S.g.m||'נובמבר'}: ${tot}%</b><span class="mu">אקטיביטי נותרו ${Math.max(0,S.g.at-actCount())} ›</span></div><div class="pg" style="background:var(--bd);margin-top:8px"><i style="width:${tot}%;background:var(--ok)"></i></div></div>`}
 
 const nq=s=>encodeURIComponent(((s.addr?s.addr+' ':(HL[s.loc]||s.loc)+' ')+(HC[s.city]||s.city)).trim());
-const navBtns=s=>s.city?`<div class="row sp"><a class="b g" style="flex:1;text-align:center;text-decoration:none" href="https://waze.com/ul?q=${nq(s)}&navigate=yes" target="_blank" rel="noopener">🧭 Waze</a><a class="b g" style="flex:1;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${nq(s)}" target="_blank" rel="noopener">🗺️ Maps</a></div>`:'';
+const navBtns=s=>s.gps?`<div class="row sp"><a class="b g" style="flex:1;text-align:center;text-decoration:none" href="https://waze.com/ul?ll=${encodeURIComponent(s.gps)}&navigate=yes" target="_blank" rel="noopener">🧭 Waze</a><a class="b g" style="flex:1;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.gps)}" target="_blank" rel="noopener">🗺️ Maps</a></div>`:s.city?`<div class="row sp"><a class="b g" style="flex:1;text-align:center;text-decoration:none" href="https://waze.com/ul?q=${nq(s)}&navigate=yes" target="_blank" rel="noopener">🧭 Waze</a><a class="b g" style="flex:1;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${nq(s)}" target="_blank" rel="noopener">🗺️ Maps</a></div>`:'';
 function ckTog(id,k){const key=S.date+':'+id;const c=S.ck[key]=S.ck[key]||{};c[k]=c[k]?0:1;save();render();toast(c[k]?'✓ סומן כהוגש במערכת':'הסימון בוטל')}
 function ckRow(id){const c=S.ck[S.date+':'+id]||{};const n=(c.r?1:0)+(coOn(st(id))?1:0);return `<div class="lbl">צ׳קליסטים שהוגשו במערכת סמסונג (${n}/2)</div><div class="row"><button class="b ${c.r?'ok':'g'}" style="flex:1;padding:11px 4px" onclick="ckTog('${id}','r')">${c.r?'✓ ':''}שגרתי</button><button class="b ${coOn(st(id))?'ok':'g'}" style="flex:1;padding:11px 4px" onclick="coTog('${id}')">${coOn(st(id))?'✓ ':''}קורדינציה</button></div>`}
 function ckTxt(i){const c=S.ck[S.date+':'+i]||{};const a=[c.r&&'שגרתי',coOn(st(i))&&'קורדינציה'].filter(Boolean);return a.length?' ('+a.join(', ')+')':''}
@@ -590,6 +591,8 @@ function vStores(){const T=S.stores.filter(s=>!s.ev),so=T.filter(s=>s.sos).lengt
   <div id="sl">${listHtml()}</div>
   <details class="card"><summary style="cursor:pointer;font-weight:700">➕ הוספת חנות חדשה</summary><div class="row sp"><input id="ns" placeholder="שם חנות"><button class="b" onclick="newStore()">הוסף</button></div></details>`}
 function addToday(id){const p=S.plan[S.date]=S.plan[S.date]||[];if(!p.includes(id)){p.push(id);save();render();toast('נוסף לביקורי היום ✓')}else toast('כבר ברשימת היום')}
+function gpsSet(id,v){const m=String(v).match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);const s=st(id);if(!String(v).trim()){s.gps='';save();render();return}if(!m){toast('פורמט לא תקין. לדוגמה: 32.1019, 34.8955');return}s.gps=m[1]+','+m[2];save();render();toast('📍 הקואורדינטות נשמרו')}
+function gpsCopy(v){try{navigator.clipboard.writeText(v);toast('הועתק')}catch(e){toast(v)}}
 function vDr(s){
   const priv=/^IR /.test(s.name),L=HL[s.loc]||s.loc,C=HC[s.city]||s.city,today=iso(new Date());
   const vd=Object.keys(S.vis).filter(k=>S.vis[k]&&k.split(':')[1]===s.id).map(k=>k.split(':')[0]).sort().reverse();
@@ -605,7 +608,7 @@ function vDr(s){
   ${s.ev?'':`<div class="big">${xT('dv'+s.id,vd[0]?fdate(vd[0]):'—','ביקור אחרון','var(--ac)',18)}${xT('dn'+s.id,nx[0]?fdate(nx[0]):'—','ביקור הבא','var(--ac)',18)}</div>${xP('dv'+s.id,'כל הביקורים בחנות ('+vd.length+')',vd.map(d=>xRow(dlabel(d),'בוצע',null)).join(''))}${xP('dn'+s.id,'ביקורים מתוכננים ('+nx.length+')',nx.map(d=>xRow(dlabel(d),'מתוכנן',null)).join(''))}${navBtns(s)}<button class="b g sp" style="width:100%" onclick="addToday('${s.id}')">➕ הוסף לביקורי היום</button>`}
   ${s.id==='s50'?whBox():''}${missBanner(s.id)}${s.ev?'':repsBox(s)}${s.ev?'':`<div class="card sp" style="padding:4px 12px 12px">${sosRow(s)}${actRow(s)}</div>${igBox(s)}`}
   <div class="sec">✅ משימות פתוחות (${tk.filter(x=>!x.done).length})</div><div class="card">${tk.map(taskRow).join('')||'<div class="mu">אין משימות</div>'}${quick(s.id)}</div>
-  <div class="sec">📍 מיקום ופרטים</div><div class="card">${s.ev?'':`<div class="mu">${esc(L)}${C?' · '+esc(C):''}</div>`}${inp('addr','כתובת מדויקת / הוראות הגעה')}
+  <div class="sec">📍 מיקום ופרטים</div><div class="card">${s.ev?'':`<div class="lbl">🛰️ קואורדינטות GPS</div>${s.gps?`<div class="t"><span><b style="direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums">${esc(s.gps)}</b><div class="mu">הניווט ב-Waze וב-Maps מוביל לנקודה הזו</div></span><button type="button" class="b g" style="min-height:34px;padding:4px 12px" onclick="gpsCopy('${esc(s.gps)}')">העתק</button></div>`:''}<input dir="ltr" inputmode="decimal" placeholder="32.1019, 34.8955" value="${esc(s.gps||'')}" onchange="gpsSet('${s.id}',this.value)">`}${s.ev?'':`<div class="mu">${esc(L)}${C?' · '+esc(C):''}</div>`}${inp('addr','כתובת מדויקת / הוראות הגעה')}
   ${s.fields.map((f,i)=>`<div class="lbl">${esc(f.k)} <button class="x" style="font-size:13px" onclick="delField('${s.id}',${i})">מחק</button></div><input value="${esc(f.v)}" onchange="setFv('${s.id}',${i},this.value)">`).join('')}
   <div class="lbl">➕ הוספת שדה (למשל: שעות פתיחה, חניה)</div><div class="row"><input id="fk" placeholder="שם שדה"><input id="fv" placeholder="ערך"><button class="b" onclick="addField('${s.id}')">+</button></div></div>
   <div class="sec">📝 הערות</div><div class="card"><textarea id="nt" rows="2" placeholder="כתוב הערה חדשה…"></textarea><button class="b sp" onclick="addNote('${s.id}')">שמור הערה</button>${s.nl.map(n=>`<div class="note"><div class="hd"><span class="mu">${fdate(n.date)}</span><button class="x" onclick="delNote('${s.id}','${n.id}')">×</button></div>${esc(n.text)}</div>`).join('')}</div>
