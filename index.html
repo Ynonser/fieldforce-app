@@ -265,6 +265,7 @@ S.sd42=1;
 S.sd43=1;
 if(S.q==null)S.q='';if(!S.f)S.f='all';if(!S.tab)S.tab='today';if(!S.date)S.date=new Date().toISOString().slice(0,10);
 S.sd44=1;
+if(!S.un1){if(!S.uname)S.uname='ינון';S.un1=1}
 if(!S.gp1){const G={s29:'32.1019822,34.8955508',s20:'32.0926597,34.8656259',s30:'32.1020076,34.8956349',s21:'32.0925384,34.8657143',s32:'32.1011474,34.8956953',s28:'32.1019822,34.8955508'};S.stores.forEach(s=>{if(G[s.id])s.gps=G[s.id]});S.gp1=1}
 S.ig=S.ig||{goal:100,start:'2026-11-24',end:'2026-12-24'};S.il=S.il||[];
 S.sd20=1;
@@ -649,7 +650,7 @@ async function wkSync(silent){const u=(S.wkUrl||'').trim();if(!u){if(!silent)toa
  catch(e){if(!silent)toast('לא הצלחתי לקרוא את הוויקלי. בדוק את הקישור')}}
 function wkSave(){S.wkUrl=($('wku')||{}).value||'';save();wkSync()}
 const vWk=()=>window.__PWA?`<div class="card"><b>📅 סנכרון ויקלי</b><div class="mu">קישור הפרסום של לשונית Ynon (CSV). האפליקציה מסתנכרנת בכל פתיחה, ואפשר גם ידנית.</div><input id="wku" class="sp" dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?...output=csv" value="${esc(S.wkUrl||'')}"><div class="row sp"><button class="b" style="flex:1" onclick="wkSave()">שמור וסנכרן</button></div>${S.wkAt?`<div class="mu sp">סונכרן לאחרונה: ${new Date(S.wkAt).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`:''}</div>`:'';
-const APPV='29.12 · GPS';const vMore=()=>`<div class="mu" style="text-align:center;margin:4px 0 8px">גרסת אפליקציה: ${APPV}</div>`+vWk()+vScores()+vBaks()+vBackup()+vUnm()+`<div class="card"><div class="mu">הנתונים נשמרים במכשיר הזה. הלוז והחנויות נלקחו מגיליון Ynon בקובץ נובמבר 2026.</div><button class="b g sp" onclick="reset()">איפוס לנתוני האקסל המקוריים</button></div><div class="card"><b>☁️ סנכרון בין מכשירים</b><div class="mu">${window.syncState?'מחובר לסנכרון':'הסנכרון לא זמין כרגע'}</div><div class="row sp"><button class="b ok" style="flex:1" onclick="window.syncUp&&syncUp()">⬆ העלה ממכשיר זה</button><button class="b g" style="flex:1" onclick="window.syncDown&&syncDown()">⬇ טען מהענן</button></div><div class="mu sp">העלה מהטלפון (המקור). במחשב לחץ "טען מהענן".</div></div>`;
+const APPV='29.12 · שם';function setUname(v){S.uname=String(v).trim();save();toast('השם נשמר')}const vMore=()=>`<div class="mu" style="text-align:center;margin:4px 0 8px">גרסת אפליקציה: ${APPV}</div><div class="card"><b>👋 השם שלך</b><div class="mu">מופיע בברכה במסך הפתיחה</div><input class="sp" value="${esc(S.uname||'')}" placeholder="השם שלך" onchange="setUname(this.value)"></div>`+vWk()+vScores()+vBaks()+vBackup()+vUnm()+`<div class="card"><div class="mu">הנתונים נשמרים במכשיר הזה. הלוז והחנויות נלקחו מגיליון Ynon בקובץ נובמבר 2026.</div><button class="b g sp" onclick="reset()">איפוס לנתוני האקסל המקוריים</button></div><div class="card"><b>☁️ סנכרון בין מכשירים</b><div class="mu">${window.syncState?'מחובר לסנכרון':'הסנכרון לא זמין כרגע'}</div><div class="row sp"><button class="b ok" style="flex:1" onclick="window.syncUp&&syncUp()">⬆ העלה ממכשיר זה</button><button class="b g" style="flex:1" onclick="window.syncDown&&syncDown()">⬇ טען מהענן</button></div><div class="mu sp">העלה מהטלפון (המקור). במחשב לחץ "טען מהענן".</div></div>`;
 
 let qk=false;
 function qkOpen(){qk=true;renderAsk()}
@@ -667,7 +668,7 @@ function splShow(){const e=$('spl');if(!e||!e.classList)return;let seen=null;try
  if(seen){try{e.remove()}catch(x){}return}try{sessionStorage.setItem('vSpl','1')}catch(x){}
  const hr=new Date().getHours(),g=hr>=5&&hr<12?'בוקר טוב':hr<17&&hr>=12?'צהריים טובים':hr>=17&&hr<21?'ערב טוב':'לילה טוב';
  const td=iso(new Date()),ids=(S.plan[td]||[]).filter(i=>{const s=st(i);return s&&!s.ev}),ar=dayArea(td).t;
- $('splg').textContent=g;$('spls').textContent=ids.length?ids.length+' ביקורים היום'+(ar?' · '+ar:''):'אין ביקורים מתוכננים היום';
+ $('splg').textContent=g+(S.uname?' '+S.uname:'');$('spls').textContent=ids.length?ids.length+' ביקורים היום'+(ar?' · '+ar:''):'אין ביקורים מתוכננים היום';
  try{$('spld').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})}catch(x){}
  const ot=S.tasks.filter(t=>!t.done&&ids.includes(t.sid)).length,ac=actCount(),ap=Math.min(100,Math.round(ac/S.g.at*100)),ic=igCount(),ip=Math.min(100,Math.round(ic/S.ig.goal*100)),dv=(S.dev||[]).filter(d=>!d.done).length;
  const K=(v,l,p)=>`<div class="sp-k"><b>${v}</b><span>${l}</span>${p==null?'':`<i><u style="width:${p}%"></u></i>`}</div>`;
