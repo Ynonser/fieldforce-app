@@ -189,6 +189,7 @@ input:user-invalid{border-color:var(--sos)}
 #spl{background:radial-gradient(120% 75% at 50% 0%,#C04DF0 0%,#AC2DE6 50%,#8A1FBF 100%)}
 #spl .sp-go{color:#8A1FBF}
 #spl .sp-k i u{background:#98DD36}
+.xt{display:block;width:100%;text-align:center;margin:0;border:1.5px solid transparent;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}.xt:active{transform:scale(.97)}.xt.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--in))}.xc{display:inline-block;font-size:11px;transition:transform .2s}.xt.on .xc{transform:rotate(180deg)}.xpn{animation:xin .2s ease}@keyframes xin{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.xpn{animation:none}}
 </style>
 </head>
 <body>
@@ -298,19 +299,28 @@ function actSave(){const sid=ask==='_m'?($('asid')||{}).value:ask,s=st(sid),ad=(
   const had=!!s.act;s.noact=null;S.al.push({id:uid(),sid:s.id,date:ad,n,names,why:$('why').value.trim(),score:sc});syncAct(s);ask=null;save();render();toast(ad>(S.g.from||'')?'⚡ נוספו '+n+' נציגים':'⚡ נשמר, אבל לפני תחילת החודש – לא נספר ביעד')}
 function alDel(id){const e=S.al.find(x=>x.id===id);if(!e||!confirm('למחוק את הרשומה?'))return;const s=st(e.sid);S.al=S.al.filter(x=>x.id!==id);if(s){syncAct(s)}save();render()}
 function alDay(d){const L=S.al.filter(x=>x.date===d),by={};L.forEach(x=>{by[x.sid]=(by[x.sid]||0)+(+x.n||0)});const lines=Object.entries(by).map(([k,v])=>(st(k)?st(k).name:'ללא פירוט חנות')+' ('+v+')');return {n:L.reduce((a,x)=>a+(+x.n||0),0),m:Object.keys(by).length,L,lines}}
+let XP={};
+function xp(k){XP[k]=!XP[k];render()}
+const xT=(k,v,l,c,fs)=>`<button type="button" class="note xt${XP[k]?' on':''}" onclick="xp('${k}')" aria-expanded="${!!XP[k]}"><div style="font-size:${fs||30}px;font-weight:800;color:${c}">${v}</div><div class="mu">${l} <span class="xc">▾</span></div></button>`;
+const xP=(k,t,html)=>XP[k]?`<div class="xpn"><div class="hd" style="margin-top:12px"><span class="lbl" style="margin:0">${t}</span><button type="button" class="x" onclick="xp('${k}')">סגור ✕</button></div>${html||'<div class="mu sp">אין עדיין רשומות</div>'}</div>`:'';
+const xRow=(b,sub,chip,sid)=>`<div class="t"${sid?` onclick="sel('${sid}')" style="cursor:pointer"`:''}><span><b>${b}</b><div class="mu">${sub}</div></span>${chip!=null?`<span class="chip k">${chip}</span>`:''}</div>`;
+const snm=id=>esc(st(id)?st(id).name:(id==='gen'?'משימה כללית':'ללא פירוט חנות'));
+function actAllList(){const L=S.al.filter(x=>x.date>(S.g.from||'2026-11-13')).sort((a,b)=>b.date.localeCompare(a.date));
+  return (S.g.base?xRow('נרשמו ללא פירוט','לפני מעקב השמות',S.g.base):'')+L.map(x=>xRow(x.names?esc(x.names):x.n+' נציגים',snm(x.sid)+' · '+fdate(x.date),x.n,x.sid)).join('')}
+function igAllList(){return [...S.il].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>xRow(x.names?esc(x.names):x.n+' עוקבים',snm(x.sid)+' · '+fdate(x.date),x.n,x.sid)).join('')}
 function vDayAct(){const a=alDay(S.date),tot=actCount(),tg=S.g.at,p=Math.min(100,Math.round(tot/tg*100));
   const nm=x=>x.names?esc(x.names):x.n+' נציגים';
   return `<div class="card" style="border-inline-start:6px solid var(--ok)"><div class="hd"><b>⚡ אקטיביטי</b><span class="chip ${p>=100?'k':'a'}">${p}%</span></div>
-  <div class="big"><div class="note" style="text-align:center;margin:0"><div style="font-size:30px;font-weight:800;color:var(--okt)">${a.n}</div><div class="mu">בוצעו היום</div></div><div class="note" style="text-align:center;margin:0"><div style="font-size:30px;font-weight:800;color:var(--ac)">${tot}<span class="mu" style="font-size:15px">/${tg}</span></div><div class="mu">סה״כ נציגים ביעד</div></div></div>
+  <div class="big">${xT('aT',a.n,'בוצעו היום','var(--okt)')}${xT('aA',tot+'<span class="mu" style="font-size:15px">/'+tg+'</span>','סה״כ נציגים ביעד','var(--ac)')}</div>
   <div class="pg" style="background:var(--bd);margin-top:10px"><i style="width:${p}%;background:var(--ok)"></i></div>
-  ${a.L.length?`<div class="lbl">מי ביצע היום</div>`+a.L.map(x=>`<div class="t" onclick="sel('${x.sid}')"><span><b>${nm(x)}</b><div class="mu">${esc(st(x.sid)?st(x.sid).name:'ללא פירוט חנות')}</div></span><span class="chip k">${x.n}</span></div>`).join(''):'<div class="mu sp">עוד לא סומנו אקטיבציות היום</div>'}</div>`}
+  ${xP('aT','מי ביצע היום',a.L.map(x=>xRow(nm(x),snm(x.sid),x.n,x.sid)).join(''))}${xP('aA','כל מי שביצע אקטיביטי החודש ('+tot+')',actAllList())}${XP.aT||XP.aA?'':`<div class="mu sp">${a.L.length?'לחץ על מספר כדי לראות את הרשימה':'עוד לא סומנו אקטיבציות היום'}</div>`}</div>`}
 const daySummary0=daySummary;daySummary=function(m){const b=daySummary0(m);if(m==='am')return b;const a=alDay(S.date);return a.n?b+'\n\n⚡ אקטיבציות היום: '+a.n+' נציגים ב-'+a.m+' חנויות\n'+a.lines.map(x=>'• '+x).join('\n'):b}
 function vDayIg(){const d=S.date,L=S.il.filter(x=>d===x.date),n=L.reduce((a,x)=>a+(+x.n||0),0),tot=igCount(),g=S.ig.goal,p=Math.min(100,Math.round(tot/g*100));
   const nm=x=>x.names?esc(x.names):x.n+' עוקבים';
   return `<div class="card" style="border-inline-start:6px solid #e1306c"><div class="hd"><b>📸 אינסטגרם</b><span class="chip ${p>=100?'k':'a'}">${p}%</span></div>
-  <div class="big"><div class="note" style="text-align:center;margin:0"><div style="font-size:30px;font-weight:800;color:#e1306c">${n}</div><div class="mu">נוספו היום</div></div><div class="note" style="text-align:center;margin:0"><div style="font-size:30px;font-weight:800;color:var(--ac)">${tot}<span class="mu" style="font-size:15px">/${g}</span></div><div class="mu">סה״כ עוקבים ביעד</div></div></div>
+  <div class="big">${xT('iT',n,'נוספו היום','#e1306c')}${xT('iA',tot+'<span class="mu" style="font-size:15px">/'+g+'</span>','סה״כ עוקבים ביעד','var(--ac)')}</div>
   <div class="pg" style="background:var(--bd);margin-top:10px"><i style="width:${p}%;background:#e1306c"></i></div>
-  ${L.length?`<div class="lbl">מי עוקב היום</div>`+L.map(x=>`<div class="t" onclick="sel('${x.sid}')"><span><b>${nm(x)}</b><div class="mu">${esc(st(x.sid)?st(x.sid).name:'ללא פירוט חנות')}</div></span><span class="chip k">${x.n}</span></div>`).join(''):'<div class="mu sp">עוד לא נוספו עוקבים היום</div>'}</div>`}
+  ${xP('iT','מי עקב היום',L.map(x=>xRow(nm(x),snm(x.sid),x.n,x.sid)).join(''))}${xP('iA','כל העוקבים בתחרות ('+tot+')',igAllList())}${XP.iT||XP.iA?'':`<div class="mu sp">${L.length?'לחץ על מספר כדי לראות את הרשימה':'עוד לא נוספו עוקבים היום'}</div>`}</div>`}
 const daySummary1=daySummary;daySummary=function(m){const b=daySummary1(m);if(m==='am')return b;const L=S.il.filter(x=>x.date===S.date),n=L.reduce((a,x)=>a+(+x.n||0),0);return n?b+'\n\n📸 עוקבים באינסטגרם היום: +'+n+' (סה״כ '+igCount()+'/'+S.ig.goal+')\n'+L.map(x=>'• '+(st(x.sid)?st(x.sid).name:'')+' ('+x.n+(x.names?': '+x.names:'')+')').join('\n'):b};
 function actCancel(){ask=null;render()}
 const coOn=s=>!!(s&&s.co&&String(s.co).slice(0,7)===String(S.date).slice(0,7));
@@ -478,7 +488,8 @@ function vMonth(){const n=new Date(),mk=n.getFullYear()+'-'+String(n.getMonth()+
   const od=S.ot.filter(t=>S.off[mk+':'+t.id]).length,tc=S.tasks.filter(t=>t.done).length,ck=rows.reduce((x,r)=>x+r.k,0);
   const tsv=['תאריך\tמתוכננים\tבוצעו\tצ׳קליסטים שהוגשו\tציון יום'].concat(rows.map(r=>[r.d,r.p,r.c,r.k,r.sc||''].join('\t'))).join('\n');
   const tile=(v,l,c)=>`<div class="note" style="text-align:center;margin:0"><div style="font-size:24px;font-weight:800;color:${c}">${v}</div><div class="mu">${l}</div></div>`;
-  return `<div class="card"><div class="hd"><b>📅 סיכום חודשי</b><span class="chip a">${n.toLocaleDateString('he-IL',{month:'long'})}</span></div><div class="big" style="grid-template-columns:1fr 1fr 1fr">${tile(dn+'/'+pl,'ביקורים','var(--ac)')}${tile(actCount()+'/'+S.g.at,'אקטיביטי (נציגים)','var(--ok)')}${tile(avg,'ממוצע ציון יום','var(--wn)')}${tile(ck,'צ׳קליסטים הוגשו','var(--ac)')}${tile(tc,'משימות סגורות','var(--ok)')}</div><div class="mu sp">משימות משרדיות שבוצעו החודש: ${od} מתוך ${S.ot.length}</div>${rows.map(r=>`<div class="t"><span>${dlabel(r.d)}</span><span class="chip ${r.c===r.p&&r.p?'k':''}">${r.c}/${r.p}</span>${r.sc?`<span class="chip a">⭐${r.sc}</span>`:''}</div>`).join('')}<textarea id="mt" rows="4" class="sp" readonly>${esc(tsv)}</textarea><button class="b sp" onclick="copyEl('mt')">📋 העתק לאקסל</button></div>`}
+  return `<div class="card"><div class="hd"><b>📅 סיכום חודשי</b><span class="chip a">${n.toLocaleDateString('he-IL',{month:'long'})}</span></div><div class="big" style="grid-template-columns:1fr 1fr 1fr">${xT('mV',dn+'/'+pl,'ביקורים','var(--ac)',24)}${xT('mA',actCount()+'/'+S.g.at,'אקטיביטי (נציגים)','var(--okt)',24)}${tile(avg,'ממוצע ציון יום','var(--wn)')}${xT('mK',ck,'צ׳קליסטים הוגשו','var(--ac)',24)}${xT('mT',tc,'משימות סגורות','var(--okt)',24)}</div>
+  ${xP('mV','ביקורים שבוצעו החודש',ds.slice().reverse().map(d=>S.plan[d].filter(i=>S.vis[d+':'+i]).map(i=>xRow(snm(i),fdate(d),null,i)).join('')).join(''))}${xP('mA','אקטיביטי החודש',actAllList())}${xP('mK','צ׳קליסטים שהוגשו',ds.slice().reverse().map(d=>S.plan[d].map(i=>{const c=S.ck[d+':'+i]||{},q=['r','s'].filter(z=>c[z]);return q.length?xRow(snm(i),fdate(d),q.map(z=>z==='r'?'שגרתי':'קורדינציה').join(' + '),i):''}).join('')).join(''))}${xP('mT','משימות שנסגרו',S.tasks.filter(t=>t.done).map(t=>xRow(esc(t.text),snm(t.sid),null,st(t.sid)?t.sid:null)).join(''))}<div class="mu sp">משימות משרדיות שבוצעו החודש: ${od} מתוך ${S.ot.length}</div>${rows.map(r=>`<div class="t"><span>${dlabel(r.d)}</span><span class="chip ${r.c===r.p&&r.p?'k':''}">${r.c}/${r.p}</span>${r.sc?`<span class="chip a">⭐${r.sc}</span>`:''}</div>`).join('')}<textarea id="mt" rows="4" class="sp" readonly>${esc(tsv)}</textarea><button class="b sp" onclick="copyEl('mt')">📋 העתק לאקסל</button></div>`}
 let sq='',so=false;
 function openSrch(){so=true;renderSr();setTimeout(()=>{const e=$('sq');if(e&&e.focus)e.focus()},60)}
 function closeSr(){so=false;sq='';renderSr()}
@@ -591,7 +602,7 @@ function vDr(s){
   <div style="font-size:22px;font-weight:800;margin-top:10px;line-height:1.25">${esc(s.name)}</div>
   ${s.ev?'':`<div style="opacity:.95;margin-top:6px">📍 ${esc(s.addr||L)}${C?' · '+esc(C):''}</div>`}
   <div style="margin-top:10px">${priv?'<span class="chip">🏪 פרטית</span> ':''}${s.ev?'':coOn(s)?`<span class="chip k">🤝 קורדינציה בוצעה ${coD(s)}</span> `:'<span class="chip w">🤝 קורדינציה לא בוצעה</span> '}${s.act?'<span class="chip k">⚡ אקטיבציה בוצעה</span>':s.noact?'<span class="chip s">⚡ סומן לא בוצע</span>':''}</div></div>
-  ${s.ev?'':`<div class="big">${tile(vd[0]?fdate(vd[0]):'—','ביקור אחרון')}${tile(nx[0]?fdate(nx[0]):'—','ביקור הבא')}</div>${navBtns(s)}<button class="b g sp" style="width:100%" onclick="addToday('${s.id}')">➕ הוסף לביקורי היום</button>`}
+  ${s.ev?'':`<div class="big">${xT('dv'+s.id,vd[0]?fdate(vd[0]):'—','ביקור אחרון','var(--ac)',18)}${xT('dn'+s.id,nx[0]?fdate(nx[0]):'—','ביקור הבא','var(--ac)',18)}</div>${xP('dv'+s.id,'כל הביקורים בחנות ('+vd.length+')',vd.map(d=>xRow(dlabel(d),'בוצע',null)).join(''))}${xP('dn'+s.id,'ביקורים מתוכננים ('+nx.length+')',nx.map(d=>xRow(dlabel(d),'מתוכנן',null)).join(''))}${navBtns(s)}<button class="b g sp" style="width:100%" onclick="addToday('${s.id}')">➕ הוסף לביקורי היום</button>`}
   ${s.id==='s50'?whBox():''}${missBanner(s.id)}${s.ev?'':repsBox(s)}${s.ev?'':`<div class="card sp" style="padding:4px 12px 12px">${sosRow(s)}${actRow(s)}</div>${igBox(s)}`}
   <div class="sec">✅ משימות פתוחות (${tk.filter(x=>!x.done).length})</div><div class="card">${tk.map(taskRow).join('')||'<div class="mu">אין משימות</div>'}${quick(s.id)}</div>
   <div class="sec">📍 מיקום ופרטים</div><div class="card">${s.ev?'':`<div class="mu">${esc(L)}${C?' · '+esc(C):''}</div>`}${inp('addr','כתובת מדויקת / הוראות הגעה')}
