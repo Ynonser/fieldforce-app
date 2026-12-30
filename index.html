@@ -230,6 +230,72 @@ html[data-th]:not([data-th="purple"]) .hero2{background:linear-gradient(135deg,v
 .mg{margin:0 0 12px}.mg>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:16px;cursor:pointer;margin-bottom:10px}.mg>summary::-webkit-details-marker{display:none}.mg>summary b{flex:1}.mgi{width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--ac) 15%,var(--in));display:flex;align-items:center;justify-content:center}.mg[open]>summary .xc{transform:rotate(180deg)}.mg>summary .xc{transition:transform .2s;color:var(--mu)}
 .xpn{transform-origin:top center;animation:xpg .22s cubic-bezier(.2,.8,.2,1)}@keyframes xpg{from{opacity:0;transform:scaleY(.92)}}
 @media (prefers-reduced-motion:reduce){.skc .sk,.emp .emi,.gaa,.gan,.t,.xpn{animation:none}}
+
+/* ===== 3D modern layer ===== */
+:root{--r:20px;--lift:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(40,20,70,.06),0 6px 14px -4px rgba(60,20,110,.12),0 18px 36px -18px rgba(60,20,110,.22);--lift2:0 1px 0 rgba(255,255,255,.7) inset,0 2px 4px rgba(40,20,70,.08),0 14px 28px -8px rgba(60,20,110,.22),0 30px 60px -24px rgba(60,20,110,.32);--press:0 1px 2px rgba(40,20,70,.12),0 3px 8px -4px rgba(60,20,110,.2)}
+@media (prefers-color-scheme:dark){:root{--lift:0 1px 0 rgba(255,255,255,.05) inset,0 2px 4px rgba(0,0,0,.35),0 10px 24px -8px rgba(0,0,0,.55),0 24px 48px -20px rgba(110,30,170,.28);--lift2:0 1px 0 rgba(255,255,255,.07) inset,0 4px 8px rgba(0,0,0,.4),0 18px 36px -10px rgba(0,0,0,.6),0 36px 70px -24px rgba(140,40,210,.35);--press:0 1px 3px rgba(0,0,0,.5)}}
+html.night{--lift:0 1px 0 rgba(255,255,255,.05) inset,0 2px 4px rgba(0,0,0,.35),0 10px 24px -8px rgba(0,0,0,.55),0 24px 48px -20px rgba(110,30,170,.28);--lift2:0 1px 0 rgba(255,255,255,.07) inset,0 4px 8px rgba(0,0,0,.4),0 18px 36px -10px rgba(0,0,0,.6);--press:0 1px 3px rgba(0,0,0,.5)}
+body{background:radial-gradient(1200px 600px at 100% -10%,color-mix(in srgb,var(--ac) 9%,transparent),transparent 60%),radial-gradient(900px 500px at -10% 110%,color-mix(in srgb,var(--ac2) 7%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+#app{perspective:1400px;perspective-origin:50% 0}
+.card{border-radius:var(--r);border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);box-shadow:var(--lift);background:linear-gradient(180deg,color-mix(in srgb,var(--card) 100%,#fff 3%),var(--card));transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s cubic-bezier(.2,.8,.2,1)}
+.card.t3d{box-shadow:var(--lift2)}
+.si,.gt,.ach,.thb,.stl{box-shadow:var(--lift);border:1px solid color-mix(in srgb,var(--bd) 60%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.si{background:var(--card);border-radius:18px}
+.si:active,.gt:active,.stl:active,.thb:active{transform:perspective(600px) translateZ(-14px) scale(.985);box-shadow:var(--press)}
+.note{box-shadow:inset 0 2px 5px rgba(40,20,70,.07),inset 0 0 0 1px color-mix(in srgb,var(--bd) 50%,transparent)}
+/* raised buttons */
+.b{position:relative;border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 -2px 0 rgba(0,0,0,.14) inset,0 4px 10px -3px color-mix(in srgb,var(--ac) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff 12%),var(--ac));transition:transform .12s ease,box-shadow .12s ease,filter .12s}
+.b:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 1px 3px -1px color-mix(in srgb,var(--ac) 60%,transparent);filter:brightness(.97)}
+.b.g{background:linear-gradient(180deg,var(--card),var(--in));color:var(--tx);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 0 rgba(0,0,0,.05) inset,0 3px 8px -3px rgba(40,20,70,.18),0 0 0 1px color-mix(in srgb,var(--bd) 80%,transparent)}
+.b.ok{background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 85%,#fff 15%),var(--ok));box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -2px 0 rgba(0,0,0,.12) inset,0 4px 10px -3px color-mix(in srgb,var(--ok) 60%,transparent)}
+input,select,textarea{border-radius:14px!important;box-shadow:inset 0 2px 4px rgba(40,20,70,.06)}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent),inset 0 2px 4px rgba(40,20,70,.06)}
+/* floating glass nav */
+.nav{left:10px;right:10px;inset-inline:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px 4px;border-radius:24px;border:1px solid color-mix(in srgb,var(--bd) 60%,transparent);background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--lift2)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+.nav button{position:relative;transition:transform .25s cubic-bezier(.2,.9,.3,1.4),color .2s}
+.nav button svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}
+.nav button.on svg,.nav button[aria-current] svg{transform:translateY(-3px) scale(1.12)}
+.nav button:active{transform:scale(.9)}
+.fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;border-radius:20px!important;background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--ac) 70%,#fff 30%),var(--ac) 55%,color-mix(in srgb,var(--ac) 75%,#000 25%))!important;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 10px 22px -6px color-mix(in srgb,var(--ac) 70%,transparent),0 22px 40px -18px rgba(0,0,0,.45)!important;transition:transform .2s cubic-bezier(.2,.9,.3,1.4)}
+.fab:active{transform:scale(.9) rotate(45deg)}
+#ub{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+.hero{background:color-mix(in srgb,var(--card) 82%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)!important}
+/* hero next-visit 3D */
+.hero2{position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 14px 30px -10px color-mix(in srgb,var(--ac) 65%,transparent),0 34px 60px -30px rgba(0,0,0,.5)!important;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.hero2:before{content:"";position:absolute;inset:-40% -20% auto auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);transform:translate(var(--gx,0),var(--gy,0));pointer-events:none}
+.hero2:after{content:"";position:absolute;inset:auto auto -60px -40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%);pointer-events:none}
+.hero2>*{position:relative;transform:translateZ(20px)}
+/* rings / gauges glow */
+.rg{filter:drop-shadow(0 3px 6px color-mix(in srgb,var(--ac) 35%,transparent))}.gau svg{filter:drop-shadow(0 6px 10px rgba(60,20,110,.18))}
+.av{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 4px 10px -3px rgba(0,0,0,.35);border-radius:14px!important}
+.tld{box-shadow:0 2px 6px -2px rgba(40,20,70,.3)}.tli.d .tld{box-shadow:0 3px 10px -3px color-mix(in srgb,var(--ac) 70%,transparent)}
+.chip{border-radius:999px;padding:3px 10px}
+/* 3D entrance */
+.vin>.card,.vin>.gg>.gt,.vin>.sec,.vin>.stg>*,.vin>.si,.vin>.mg{animation:in3d .5s cubic-bezier(.2,.8,.2,1) both!important;transform-origin:50% 0}
+.vin>:nth-child(1){animation-delay:0s!important}.vin>:nth-child(2){animation-delay:.04s!important}.vin>:nth-child(3){animation-delay:.08s!important}.vin>:nth-child(4){animation-delay:.12s!important}.vin>:nth-child(5){animation-delay:.16s!important}.vin>:nth-child(6){animation-delay:.2s!important}.vin>:nth-child(n+7){animation-delay:.24s!important}
+.vin>.gg>.gt:nth-child(2){animation-delay:.06s!important}.vin>.gg>.gt:nth-child(3){animation-delay:.12s!important}.vin>.gg>.gt:nth-child(n+4){animation-delay:.18s!important}
+@keyframes in3d{from{opacity:0;transform:perspective(1000px) rotateX(-14deg) translateY(22px) translateZ(-40px)}to{opacity:1;transform:none}}
+.vin{animation:none!important}
+/* drawer 3D */
+.dr{animation:dr3d .42s cubic-bezier(.2,.8,.2,1) both!important;border-radius:24px 0 0 24px;box-shadow:0 0 0 1px color-mix(in srgb,var(--bd) 60%,transparent),30px 0 80px rgba(0,0,0,.35)!important;transform-origin:0 50%}
+@keyframes dr3d{from{opacity:.3;transform:perspective(1200px) translateX(-60%) rotateY(18deg)}to{opacity:1;transform:none}}
+.bk{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dr>.card,.dr .card{animation:in3d .45s cubic-bezier(.2,.8,.2,1) both}.dr .card:nth-of-type(2){animation-delay:.05s}.dr .card:nth-of-type(3){animation-delay:.1s}.dr .card:nth-of-type(n+4){animation-delay:.15s}
+/* sheets */
+.sh{animation:sh3d .38s cubic-bezier(.2,.8,.2,1) both;border-radius:26px 26px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.3)}
+@keyframes sh3d{from{transform:perspective(900px) translateY(60%) rotateX(20deg);opacity:.4}to{transform:none;opacity:1}}
+.xpn{animation:xp3d .35s cubic-bezier(.2,.8,.2,1)!important;transform-origin:50% 0}
+@keyframes xp3d{from{opacity:0;transform:perspective(800px) rotateX(-22deg) translateY(-6px)}to{opacity:1;transform:none}}
+/* opening screen 3D */
+#spl .sp-top svg{animation:lg3d 1.1s cubic-bezier(.2,.8,.2,1) both!important;filter:drop-shadow(0 14px 24px rgba(0,0,0,.35))}
+@keyframes lg3d{from{transform:perspective(600px) rotateY(-120deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+#spl .sp-grid>*,#spl .wx{animation:in3d .6s cubic-bezier(.2,.8,.2,1) both!important}
+#splg{animation:in3d .7s .15s cubic-bezier(.2,.8,.2,1) both!important}
+/* tap tilt */
+.card.tilt{transition:transform .12s ease-out}
+@media (prefers-reduced-motion:reduce){.vin>*,.dr,.dr .card,.sh,.xpn,#spl *{animation:none!important}.hero2{transform:none!important}}
+.card.hero2{background:linear-gradient(135deg,var(--thl,#B53AEA),var(--thd,#7A1BA8));border:0}html.night .card.hero2{background:linear-gradient(135deg,var(--thl,#9A28CF),var(--thd,#5B1585))}
 </style>
 </head>
 <body>
@@ -635,6 +701,10 @@ function achData(){const dayDone={},byDayAct={},M={};Object.keys(S.plan).forEach
 function vAch(){const {B,M}=achData(),got=B.filter(b=>b[3]).length,ms=Object.keys(M).sort().reverse().slice(0,6),HM=['','ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
  return `<div class="card"><div class="hd"><b>🏆 הישגים</b><span class="chip a">${got}/${B.length}</span></div><div class="achg sp">${B.map(b=>`<div class="ach ${b[3]?'on':''}"><div class="ace">${b[3]?b[0]:'🔒'}</div><b>${b[1]}</b><span class="mu">${b[2]}</span>${b[4]?`<span class="mu" style="font-weight:700">${b[4]}</span>`:''}</div>`).join('')}</div></div>
  <div class="card"><b>📅 היסטוריה לפי חודש</b>${ms.length?ms.map(m=>`<div class="t"><span><b>${HM[+m.slice(5)]} ${m.slice(0,4)}</b></span><span class="row" style="gap:6px;margin:0"><span class="chip">🚗 ${M[m].v} ביקורים</span><span class="chip k">⚡ ${M[m].a}</span></span></div>`).join(''):'<div class="mu sp">עוד אין היסטוריה</div>'}</div>`}
+function fx3dInit(){if(window._fx3d)return;window._fx3d=1;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)return;
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||c.closest('.dr')&&e.target.closest('input,textarea,select')||e.target.closest('input,textarea,select'))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add('tilt');c.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*5).toFixed(2)}deg) translateZ(-8px)`;const up=()=>{c.style.transform='';setTimeout(()=>c.classList.remove('tilt'),150);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up)};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)},{passive:true});
+ let raf=0;const ori=(b,g)=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const h=document.querySelector('.hero2');if(!h)return;const ry=Math.max(-8,Math.min(8,g/4)),rx=Math.max(-6,Math.min(6,(b-45)/6));h.style.setProperty('--rx',(-rx).toFixed(2)+'deg');h.style.setProperty('--ry',ry.toFixed(2)+'deg');h.style.setProperty('--gx',(ry*6).toFixed(0)+'px');h.style.setProperty('--gy',(rx*6).toFixed(0)+'px')})};
+ try{window.addEventListener('deviceorientation',e=>{if(e.beta!=null)ori(e.beta,e.gamma||0)},{passive:true})}catch(e){}}
 function vToday(){
   const ids=S.plan[S.date]||[];
   const nxt=ids.find(i=>!S.vis[S.date+':'+i]);
@@ -906,7 +976,7 @@ function bkFileRestore(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)r
 const vBk=()=>window.__PWA?`<div class="card"><b>☁️ גיבוי אוטומטי ל-Google Drive</b><div class="mu">קישור ה-Web App של סקריפט הגיבוי. האפליקציה מגבה לבד כל 6 שעות כשהיא פתוחה, ושומרת 30 ימים אחורה.</div><input id="bku" class="sp" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(S.bkUrl||'')}"><div class="row sp"><button class="b" style="flex:1" onclick="bkSaveUrl()">שמור וגבה עכשיו</button><button class="b g" style="flex:1" onclick="bkCloudRestore()">שחזר מ-Drive</button></div>${S.bkAt?`<div class="mu sp">${S.bkOk?'✓ ':''}גיבוי אחרון: ${new Date(S.bkAt).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`:''}<div class="lbl" style="margin-top:14px">📁 גיבוי לקובץ</div><div class="row sp"><button class="b g" style="flex:1" onclick="bkFile()">⬇ הורד קובץ גיבוי</button><label class="b g" style="flex:1;text-align:center">⬆ שחזר מקובץ<input type="file" accept="application/json,.json" style="display:none" onchange="bkFileRestore(this)"></label></div></div>`:'';
 function wkSave(){S.wkUrl=($('wku')||{}).value||'';save();wkSync()}
 const vWk=()=>window.__PWA?`<div class="card"><b>📅 סנכרון ויקלי</b><div class="mu">קישור הפרסום של לשונית Ynon (CSV). האפליקציה מסתנכרנת בכל פתיחה, ואפשר גם ידנית.</div><input id="wku" class="sp" dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?...output=csv" value="${esc(S.wkUrl||'')}"><div class="row sp"><button class="b" style="flex:1" onclick="wkSave()">שמור וסנכרן</button></div>${S.wkAt?`<div class="mu sp">סונכרן לאחרונה: ${new Date(S.wkAt).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`:''}</div>`:'';
-const APPV='30.12 · עיצוב 3';function setUname(v){S.uname=String(v).trim();save();toast('השם נשמר')}const mgrp=(i,t,op,b)=>`<details class="mg" ${op?'open':''}><summary><span class="mgi">${i}</span><b>${t}</b><span class="xc">▾</span></summary>${b}</details>`;
+const APPV='30.12 · תלת מימד';function setUname(v){S.uname=String(v).trim();save();toast('השם נשמר')}const mgrp=(i,t,op,b)=>`<details class="mg" ${op?'open':''}><summary><span class="mgi">${i}</span><b>${t}</b><span class="xc">▾</span></summary>${b}</details>`;
 const vMore=()=>`<div class="mu" style="text-align:center;margin:4px 0 8px">גרסת אפליקציה: ${APPV}</div>`+mgrp('👤','אישי ותצוגה',1,`<div class="card"><b>👋 השם שלך</b><div class="mu">מופיע בברכה במסך הפתיחה</div><input class="sp" value="${esc(S.uname||'')}" placeholder="השם שלך" onchange="setUname(this.value)"></div>`+vTheme()+vNight())+mgrp('🔗','חיבורים וסנכרון',1,(window.__PWA?`<div class="card"><b>📍 התראה כשמגיעים לחנות</b><div class="mu">כשהאפליקציה פתוחה ואתה במרחק של עד 250 מטר מחנות מהלוז של היום, הטלפון ירטוט ותופיע תזכורת עם המשימות שלה. עובד לחנויות שיש להן קואורדינטות GPS (${S.stores.filter(s=>s.gps).length} כרגע).</div><div class="row sp"><button class="b ${S.geoOn?'g':''}" style="flex:1" onclick="S.geoOn=!S.geoOn;save();if(S.geoOn)geoAsk();else{try{navigator.geolocation.clearWatch(geoW)}catch(e){}geoW=null;toast('התראות הגעה כבויות')}render()">${S.geoOn?'כבה התראות הגעה':'הפעל התראות הגעה'}</button></div></div>`:'')+vBk()+vWk()+vMt())+mgrp('📊','נתונים וגיבויים',0,vScores()+vBaks()+vBackup()+vUnm()+`<div class="card"><div class="mu">הנתונים נשמרים במכשיר הזה. הלוז והחנויות נלקחו מגיליון Ynon בקובץ נובמבר 2026.</div><button class="b g sp" onclick="reset()">איפוס לנתוני האקסל המקוריים</button></div><div class="card"><b>☁️ סנכרון בין מכשירים</b><div class="mu">${window.syncState?'מחובר לסנכרון':'הסנכרון לא זמין כרגע'}</div><div class="row sp"><button class="b ok" style="flex:1" onclick="window.syncUp&&syncUp()">⬆ העלה ממכשיר זה</button><button class="b g" style="flex:1" onclick="window.syncDown&&syncDown()">⬇ טען מהענן</button></div><div class="mu sp">העלה מהטלפון (המקור). במחשב לחץ "טען מהענן".</div></div>`);
 
 let qk=false;
@@ -949,7 +1019,7 @@ function render(){
   $('dr').innerHTML=S.sel&&st(S.sel)?vDr(st(S.sel)):'';
   renderAsk();cleanEm()}
 function cleanEm(){try{if(!document.querySelectorAll)return;const re=/[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/gu;document.querySelectorAll('#app .hd b,#app .sec,#dr .hd b,#dr .sec,#ov .sh > b').forEach(el=>{const w=document.createTreeWalker(el,4);let n;while(n=w.nextNode()){const v=n.nodeValue.replace(re,'');if(v!==n.nodeValue)n.nodeValue=v}})}catch(e){}}
-render();try{if(window.__PWA&&S.wkUrl&&(!S.wkAt||Date.now()-S.wkAt>3600000))wkSync(true)}catch(e){}try{if(window.__PWA&&S.mtUrl)mtSync(true)}catch(e){}try{if(window.__PWA&&S.bkUrl&&(!S.bkAt||Date.now()-S.bkAt>6*3600000))setTimeout(()=>bkCloud(true),4000)}catch(e){}try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&window.__PWA&&S.bkUrl&&(!S.bkAt||Date.now()-S.bkAt>3600000))bkCloud(true)})}catch(e){}try{const n=devDedupe();if(n){save();render();setTimeout(()=>toast('🧹 הוסרו '+n+' מכשירים כפולים'),1500)}}catch(e){}try{goalPrev=null;goalCheck()}catch(e){}try{goParam()}catch(e){}try{undoWrap()}catch(e){}try{['wkSync','mtSync','bkCloud'].forEach(n=>{const f=window[n];if(typeof f!=='function'||f._s)return;const w=async function(){syncOn();try{return await f.apply(this,arguments)}finally{syncOff()}};w._s=1;window[n]=w})}catch(e){}try{setInterval(()=>{try{nightApply()}catch(e){}},300000)}catch(e){}try{if(window.__PWA&&S.geoOn)geoStart()}catch(e){}try{splShow()}catch(e){try{$('spl').remove()}catch(x){}}
+render();try{if(window.__PWA&&S.wkUrl&&(!S.wkAt||Date.now()-S.wkAt>3600000))wkSync(true)}catch(e){}try{if(window.__PWA&&S.mtUrl)mtSync(true)}catch(e){}try{if(window.__PWA&&S.bkUrl&&(!S.bkAt||Date.now()-S.bkAt>6*3600000))setTimeout(()=>bkCloud(true),4000)}catch(e){}try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&window.__PWA&&S.bkUrl&&(!S.bkAt||Date.now()-S.bkAt>3600000))bkCloud(true)})}catch(e){}try{const n=devDedupe();if(n){save();render();setTimeout(()=>toast('🧹 הוסרו '+n+' מכשירים כפולים'),1500)}}catch(e){}try{goalPrev=null;goalCheck()}catch(e){}try{goParam()}catch(e){}try{undoWrap()}catch(e){}try{fx3dInit()}catch(e){}try{['wkSync','mtSync','bkCloud'].forEach(n=>{const f=window[n];if(typeof f!=='function'||f._s)return;const w=async function(){syncOn();try{return await f.apply(this,arguments)}finally{syncOff()}};w._s=1;window[n]=w})}catch(e){}try{setInterval(()=>{try{nightApply()}catch(e){}},300000)}catch(e){}try{if(window.__PWA&&S.geoOn)geoStart()}catch(e){}try{splShow()}catch(e){try{$('spl').remove()}catch(x){}}
 
 (async()=>{
  if(typeof claude==='undefined'||!claude.use)return;
